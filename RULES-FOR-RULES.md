@@ -26,18 +26,17 @@ drifting.
 Open with a short numbered list of the actions that destroy state you cannot restore from your
 working tree, and do not mark anything else that way.
 
-Ours has seven entries: no commits or pushes, no `git stash`, no destructive git operations without
-approval, no resetting the shared database, no migrating the runtime database, no test targets that
-start containers, and no container commands at all.
+Ours has seven entries. Three are about git (commits and pushes, stashing, destructive operations),
+and the rest protect shared local state that other work depends on: a database, and the containers
+that serve it.
 
 The value is in the marking rather than in the list itself. When seven things are marked "never" an
 agent can hold all seven at once, whereas if forty things are bolded then none of them really are.
 
 We also give every entry its reason, because the reason is what makes a rule survive a situation its
-author did not anticipate. "Never run the root `make db-reset`" is the kind of rule an agent will
-work around under pressure. "Never run it, because it destroys a Postgres volume holding manually
-created test data that cannot be regenerated, along with every other checkout's database" is one it
-will not.
+author did not anticipate. "Never run the database reset target" is the kind of rule an agent will
+work around under pressure. "Never run it, because it deletes a shared volume holding hand-made test
+data that cannot be regenerated" is one it will not.
 
 ## 3. Use numbers rather than adjectives
 

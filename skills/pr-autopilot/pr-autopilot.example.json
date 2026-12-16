@@ -1,0 +1,24 @@
+{
+  "defaultBranch": "main",
+  "instructionFiles": ["CLAUDE.md", "AGENTS.md"],
+  "reviewModel": "opus",
+  "readyLabel": "Ready to Merge",
+  "commitStyle": {
+    "summary": "a past-tense summary line (Fixed …, Added …)",
+    "reviewRound": "Addressed review comments"
+  },
+  "board": {
+    "owner": "your-org-or-user",
+    "number": 1,
+    "field": "Status",
+    "inProgress": "In progress",
+    "inReview": "In review",
+    "backlog": "Backlog"
+  },
+  "deployment": { "environment": "Production" },
+  "notify": {
+    "backend": "slack-webhook",
+    "webhookEnv": "PR_AUTOPILOT_SLACK_WEBHOOK_URL",
+    "slackUsers": ".claude/pr-autopilot-slack-users.json"
+  }
+}

@@ -1,0 +1,88 @@
+# pr-autopilot setup
+
+`/pr-autopilot` takes an issue to a reviewed PR labelled ready to merge. It never merges. Before the
+first run:
+
+1. **Install the skills.** Copy every folder under `skills/` into your repo's `.claude/skills/`.
+   `pr-autopilot` uses all of them.
+2. **Add the host contract.** Your instruction file (`CLAUDE.md`, `AGENTS.md`, …) needs the sections
+   `HOST-CONTRACT.md` lists, under those exact headings. Its starters are a working first draft.
+3. **Tools.** Claude Code with the `claude` CLI logged in, `gh` (logged in, with the `repo` scope;
+   add `project` if you use a board: `gh auth refresh -s project`), `git` 2.31 or later, `jq`, `curl`.
+4. **The ready label.** Create it once: `gh label create "Ready to Merge" --color 0e8a16`, or the
+   name you set as `readyLabel`.
+5. **Guard what the rules forbid.** Your *Never do these* list is read, not enforced: in testing, a
+   session ran `git checkout -p` against it. Your session's permissions are enforced. In
+   `.claude/settings.json`, deny what must never run, and make the destructive git commands your
+   rules allow with approval ask first:
+
+   ```json
+   {
+     "permissions": {
+       "deny": ["Bash(gh pr merge:*)", "Bash(git push --force:*)", "Bash(git push -f:*)",
+                "Bash(git push --force-with-lease:*)", "Bash(git stash:*)"],
+       "ask": ["Bash(git checkout:*)", "Bash(git restore:*)", "Bash(git reset:*)", "Bash(git clean:*)"]
+     }
+   }
+   ```
+
+   A permission rule guards the commands Claude runs, not what a script it runs does.
+
+   Branch protection on the default branch should require a PR and resolved conversations: step 8
+   relies on the second for the threads it hands you.
+6. **Try it without side effects:** `/pr-autopilot --dry-run <issue number>` plans, implements,
+   runs a local review round and `project-review` in a new worktree on a local branch, and reports
+   what it would commit and open. Your checkout is left as it was.
+
+## Configuration
+
+Everything is optional. Put the settings you change in `.claude/pr-autopilot.json`
+(`pr-autopilot.example.json` has them all):
+
+| Key | Default | Read by |
+|---|---|---|
+| `defaultBranch` | the repo's default branch, from `gh repo view` | all steps, `fresh-review.sh` |
+| `instructionFiles` | `["CLAUDE.md", "AGENTS.md"]`, each used if present | `fresh-review.sh`, which gives them to the reviewer |
+| `reviewModel` | `opus` | `fresh-review.sh` |
+| `readyLabel` | `Ready to Merge` | steps 8 and *Resuming* |
+| `commitStyle.summary` | a past-tense summary line (`Fixed …`, `Added …`) | step 5 |
+| `commitStyle.reviewRound` | `Addressed review comments` | step 6 |
+| `board.number`, `board.owner`, `board.field`, `board.inProgress`, `board.inReview`, `board.backlog` | no board; owner defaults to the repo owner, field to `Status`, options to `In progress` / `In review` / `Backlog` | `status.sh` |
+| `deployment.environment` | none: a blocker counts as done once closed by a merged PR | `blockers.sh` |
+| `notify.backend` | `none` | `notify.sh`: `none`, `slack-webhook` or `command` |
+| `notify.command` | | the `command` backend: gets the message on stdin, and `PR_AUTOPILOT_KIND` (`needs-you`, `ready`, or `fyi` for one that needs no answer), `_CHECKOUT`, `_BRANCH`, `_PR_URL`, `_SESSION` in its environment |
+| `notify.webhookEnv` | `PR_AUTOPILOT_SLACK_WEBHOOK_URL` | the `slack-webhook` backend: the env var holding the URL |
+| `notify.slackUsers` | `.claude/pr-autopilot-slack-users.json` | the `slack-webhook` backend: GitHub login → Slack member ID, for mentions |
+
+## A board guards against two of your own sessions taking one issue
+
+Step 1 stops if the issue is assigned to anyone but you, or if another open PR or pushed branch
+already claims it. Two sessions of your own that start the same issue before either pushes pass all
+three: the assignee is you, and nothing is pushed yet. With a board configured, the first session
+moves the issue to the in-progress status as soon as its checks pass, and a second that starts later
+stops on it. Two that check within the same few seconds can still both pass. If you run several
+sessions in parallel, configure a board (`board.*`, and the `project` scope on `gh`).
+
+## Slack notifications
+
+1. At <https://api.slack.com/apps>, create an app from scratch, turn on **Incoming Webhooks**, add one
+   to the channel the notifications go to, and copy its URL.
+2. The URL is a secret: anyone holding it can post to the channel. Put it in each developer's
+   `~/.claude/settings.json`, never in the repo:
+
+   ```json
+   { "env": { "PR_AUTOPILOT_SLACK_WEBHOOK_URL": "<the webhook URL>" } }
+   ```
+
+3. Set `"notify": { "backend": "slack-webhook" }` in `.claude/pr-autopilot.json`.
+4. For mentions, map each GitHub login (`gh api user --jq .login`) to a Slack member ID (Slack: your
+   profile → ⋮ → Copy member ID) in `.claude/pr-autopilot-slack-users.json`:
+   `{ "your-github-login": "<member ID>" }`. A webhook mentions only by member ID.
+5. Check it: `.claude/skills/pr-autopilot/notify.sh needs-you 'setup test, ignore'`.
+
+## State
+
+The repository keeps its round state under `.git/pr-autopilot/` in its main git folder, shared by
+every worktree and keyed by branch: review outputs, triage records and the decision log. Removing a
+worktree leaves it in place. Nothing there is committed; the decision log is also posted as a PR
+comment, so a lost clone can resume from the PR.
