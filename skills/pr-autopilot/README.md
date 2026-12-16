@@ -28,8 +28,9 @@ first run:
 
    A permission rule guards the commands Claude runs, not what a script it runs does.
 
-   Branch protection on the default branch should require a PR and resolved conversations: step 8
-   relies on the second for the threads it hands you.
+   Branch protection on the default branch should require a PR, passing checks and resolved
+   conversations, with bypassing off so it applies to admins too: step 8 relies on resolved
+   conversations for the threads it hands you.
 6. **Try it without side effects:** `/pr-autopilot --dry-run <issue number>` plans, implements,
    runs a local review round and `project-review` in a new worktree on a local branch, and reports
    what it would commit and open. Your checkout is left as it was.

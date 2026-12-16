@@ -21,9 +21,11 @@ multiple-choice prompt. The file says how to comment (a quoted line under the pa
 the whole file before each revision, since the user edits it between turns, and answer under their
 notes.
 
-Map the code first: every site that decides a fact about the construct, and where the runtime,
-validators and published surfaces disagree. When the change gives callers a new outcome, run
-`issue-scoping` §7's trace and put each site it finds in the principles document. Then draft a
+Map the code first, for yourself: every site that decides a fact about the construct, and where the
+runtime, validators and published surfaces disagree. When the change gives callers a new outcome,
+run `issue-scoping` §7's trace. **The map stays out of the document**, which goes stale with every
+edit it describes: name a site there only where a principle or open question turns on it, by its
+symbol, never a line number, and rarely. Then draft a
 handful of **principles** — rules everything else follows from (*a retry runs as if it were the first attempt*) — each with what it
 implies. A principle stands on its own and carries no examples; requirements clarify how it is read. Where today's code contradicts one goes in the document's gap section (§2), not in the
 principle. Work them with the user until they are agreed. **Write no requirements, decisions or
