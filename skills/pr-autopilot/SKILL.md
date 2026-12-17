@@ -26,19 +26,22 @@ Read each from `.claude/skills/pr-autopilot/config.sh <name>`, which applies
 ## Dry run
 
 **With `--dry-run`, nothing leaves this checkout.** It runs only for work with no PR yet: given a
-PR, or on a branch that has one, it stops instead. Steps 1–4 run, with these changes:
+PR, or on a branch with an open PR, it stops instead. A merged or closed PR on the current branch
+does not stop it: the work starts from `origin/<default>` in its own worktree. Steps 1–4 run, with these changes:
 - No issue is filed or edited. The intent is the issue named, or the task description as given.
 - The in-flight checks run; marking in flight does not.
 - **The work happens in a new worktree, so the checkout you started in stays as it was.** In place
   of step 1 item 3's branch: `git fetch origin <default>`, then `git worktree add
   ../<checkout>-dry-run-<N> -b dry-run-<N> origin/<default>` (`<N>` a short name when there is no
-  issue), and run every later command there. That branch is never pushed.
+  issue), and run every later command there. That branch is never pushed. A gate command that
+  needs what only the original checkout has (an in-project virtualenv, installed `node_modules`)
+  runs the same tools against the worktree from that checkout's environment, never an install into
+  the worktree; the report names each command run in place of the gate's.
 - Stops still stop, but nothing is sent by `notify.sh`.
 - Instead of step 5, report what it would do: the commit message, the PR title and body, the
-  decision log, and the branch name it would use. For core logic, include the requirements in full,
-  since no `fyi` was sent. End with the worktree's path and how to remove
-  it when done: `git worktree remove <path>`, then `git branch -D dry-run-<N>`. Those are the
-  user's to run.
+  decision log, and the branch name it would use. For core logic, include the requirements in full. End with the worktree's path and how to remove
+  it when done: `git worktree remove --force <path>` (the work is uncommitted, so without
+  `--force` it refuses), then `git branch -D dry-run-<N>`. Those are the user's to run.
 
 ## Deciding
 
@@ -237,8 +240,8 @@ Then route the work:
 
 - **Core logic**, anything `core-logic-contract` triggers on: invoke it. Its principles and what
   they leave open are the plan the user settles. Its requirements, once attacked with none left
-  open, go to the user in full with `notify.sh fyi -`, from a file as in *Stops for the user* item
-  1, and are not waited on: they and its design are decisions. When the host requires approving the
+  open, are neither waited on nor sent: they and its design are decisions, and the user reads them
+  in the PR body (step 5). When the host requires approving the
   requirements (`core-logic-contract` §2), they are part of the plan stop instead.
 - **Trivial**: no decision or open question, no new mechanism or new outcome for callers
   (`issue-scoping` §7), no migration, nothing a published API's clients would observe. Go to step 2 without

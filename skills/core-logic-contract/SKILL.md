@@ -63,9 +63,9 @@ reviewer gets the principles, the user's answers and the requirements, never you
 customer-visible value of a state these requirements leave unstated."* An empty answer is the
 evidence a requirement is its principle's. Each second requirement and each unstated value is an
 open question (§3), and goes to the user; their answers change the requirements, which are
-attacked again. Once none is open, send the requirements themselves, not a path, to the user
-without waiting (under `pr-autopilot`, `notify.sh fyi`; say in your report if it sent nothing),
-and go on to design. When the host
+attacked again. Once none is open, show the requirements themselves, not a path, to the user
+without waiting (under `pr-autopilot`, they go in the PR body instead, and nothing is sent), and go
+on to design. When the host
 instructions' *Critical areas* say requirements need the user's approval, they are approved like
 the principles instead.
 

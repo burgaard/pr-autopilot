@@ -5,6 +5,7 @@
 First release as `pr-autopilot`.
 
 - `pr-autopilot`: takes an issue to a reviewed PR labelled ready to merge, with a `--dry-run` mode.
+- `autopilot-onboard`: sets up a repo for the autopilot, or checks one for drift.
 - `issue-scoping`, `core-logic-contract` and `project-review`, ported as generic skills.
 - `pr-review-triage` and `issue-filing`, updated from the versions published here before.
 - `HOST-CONTRACT.md`: the instruction-file sections the skills cite.

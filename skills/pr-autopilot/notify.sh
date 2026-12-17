@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Usage: notify.sh needs-you|ready|fyi "<message>" (or "-" to read it from stdin). Sends the message by
+# Usage: notify.sh needs-you|ready "<message>" (or "-" to read it from stdin). Sends the message by
 # the configured backend (.notify.backend): none (the default), slack-webhook, or command.
 set -euo pipefail
 
 kind=${1:-}
 case $kind in
-  needs-you | ready | fyi) ;;
-  *) echo "first argument must be needs-you, ready or fyi" >&2; exit 2 ;;
+  needs-you | ready) ;;
+  *) echo "first argument must be needs-you or ready" >&2; exit 2 ;;
 esac
 message=${2:?missing message}
 [ "$message" != "-" ] || message=$(cat)
@@ -43,16 +43,13 @@ case $(cfg .notify.backend none) in
     case $kind in
       needs-you) prefix=':rotating_light: *Needs you*' ;;
       ready) prefix=':white_check_mark: *Ready to merge*' ;;
-      fyi) prefix=':eyes: *For your information, no reply needed*' ;;
     esac
     # A webhook resolves a mention only as <@member-ID>, so map the gh login to one.
     map=$(cfg .notify.slackUsers .claude/pr-autopilot-slack-users.json)
     case $map in /*) ;; *) map="$root/$map" ;; esac
     login=$(gh api user --jq .login 2>/dev/null || true)
     slack_id=$(jq -r --arg l "$login" '.[$l] // empty' "$map" 2>/dev/null || true)
-    if [ "$kind" = fyi ]; then
-      : # nothing to answer, so no mention
-    elif [ -n "$slack_id" ]; then
+    if [ -n "$slack_id" ]; then
       prefix="$prefix <@$slack_id>"
     else
       echo "no Slack member ID for GitHub login '${login:-unknown}' in $map: posting without a mention" >&2

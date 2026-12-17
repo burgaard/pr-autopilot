@@ -4,9 +4,10 @@
 first run:
 
 1. **Install the skills.** Copy every folder under `skills/` into your repo's `.claude/skills/`.
-   `pr-autopilot` uses all of them.
+   `pr-autopilot` uses all but `autopilot-onboard`, which sets the repo up: run `/autopilot-onboard`
+   to do steps 2, 4 and 5 with you.
 2. **Add the host contract.** Your instruction file (`CLAUDE.md`, `AGENTS.md`, …) needs the sections
-   `HOST-CONTRACT.md` lists, under those exact headings. Its starters are a working first draft.
+   `autopilot-onboard/HOST-CONTRACT.md` lists, under those exact headings. Its starters are a working first draft.
 3. **Tools.** Claude Code with the `claude` CLI logged in, `gh` (logged in, with the `repo` scope;
    add `project` if you use a board: `gh auth refresh -s project`), `git` 2.31 or later, `jq`, `curl`.
 4. **The ready label.** Create it once: `gh label create "Ready to Merge" --color 0e8a16`, or the
@@ -51,9 +52,18 @@ Everything is optional. Put the settings you change in `.claude/pr-autopilot.jso
 | `board.number`, `board.owner`, `board.field`, `board.inProgress`, `board.inReview`, `board.backlog` | no board; owner defaults to the repo owner, field to `Status`, options to `In progress` / `In review` / `Backlog` | `status.sh` |
 | `deployment.environment` | none: a blocker counts as done once closed by a merged PR | `blockers.sh` |
 | `notify.backend` | `none` | `notify.sh`: `none`, `slack-webhook` or `command` |
-| `notify.command` | | the `command` backend: gets the message on stdin, and `PR_AUTOPILOT_KIND` (`needs-you`, `ready`, or `fyi` for one that needs no answer), `_CHECKOUT`, `_BRANCH`, `_PR_URL`, `_SESSION` in its environment |
+| `notify.command` | | the `command` backend: gets the message on stdin, and `PR_AUTOPILOT_KIND` (`needs-you` or `ready`), `_CHECKOUT`, `_BRANCH`, `_PR_URL`, `_SESSION` in its environment. A tested macOS one is below the table |
 | `notify.webhookEnv` | `PR_AUTOPILOT_SLACK_WEBHOOK_URL` | the `slack-webhook` backend: the env var holding the URL |
 | `notify.slackUsers` | `.claude/pr-autopilot-slack-users.json` | the `slack-webhook` backend: GitHub login → Slack member ID, for mentions |
+
+A macOS notification through the `command` backend, passing the message as an argument so quotes in
+it can't break the script. The config is committed, so it runs on every machine that runs the
+autopilot:
+
+```json
+{ "notify": { "backend": "command",
+    "command": "osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title (item 2 of argv)' -e 'end run' \"$(cat)\" \"pr-autopilot: $PR_AUTOPILOT_KIND ($PR_AUTOPILOT_BRANCH)\"" } }
+```
 
 ## A board guards against two of your own sessions taking one issue
 

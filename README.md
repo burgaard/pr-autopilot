@@ -52,8 +52,10 @@ how good the result is. Each has its own walkthrough:
 with a dry run that pushes nothing. In short:
 
 1. Copy `skills/*` into your repo's `.claude/skills/`.
-2. Add the sections in [`HOST-CONTRACT.md`](HOST-CONTRACT.md) to your `CLAUDE.md` or `AGENTS.md`.
-3. Deny merges and force pushes in `.claude/settings.json`; protect your default branch.
+2. Run `/autopilot-onboard`. It measures the repo, asks what the code can't say, and drafts the
+   sections [`HOST-CONTRACT.md`](skills/autopilot-onboard/HOST-CONTRACT.md) lists, the config and
+   the permission guards for your approval.
+3. Protect your default branch, and merge the setup.
 4. `/pr-autopilot --dry-run <issue>`, then `/pr-autopilot <issue>`.
 
 Requires Claude Code, `gh`, `git` 2.31 or later, `jq`, and a GitHub repository.
@@ -63,12 +65,13 @@ Requires Claude Code, `gh`, `git` 2.31 or later, `jq`, and a GitHub repository.
 | | |
 |---|---|
 | [`skills/pr-autopilot/`](skills/pr-autopilot/SKILL.md) | The loop, and the scripts it runs: review rounds, board status, blockers, notifications. |
+| [`skills/autopilot-onboard/`](skills/autopilot-onboard/SKILL.md) | Sets up a repo for the autopilot: measures it, asks what the code can't say, drafts the setup as one diff for your approval. |
 | [`skills/pr-review-triage/`](skills/pr-review-triage/SKILL.md) | How each review finding is classified by its evidence, counted by sites, and given a disposition. Usable on its own. |
 | [`skills/issue-filing/`](skills/issue-filing/SKILL.md) | What earns a backlog entry, and what doesn't. Usable on its own. |
 | [`skills/issue-scoping/`](skills/issue-scoping/SKILL.md) | One change or several; one site or a class. |
 | [`skills/core-logic-contract/`](skills/core-logic-contract/SKILL.md) | Principles first, for changes where a mistake costs money, data or trust. |
 | [`skills/project-review/`](skills/project-review/SKILL.md) | A multi-angle pre-PR review with a falsification pass. |
-| [`HOST-CONTRACT.md`](HOST-CONTRACT.md) | The instruction-file sections the skills rely on, with starters. |
+| [`HOST-CONTRACT.md`](skills/autopilot-onboard/HOST-CONTRACT.md) | The instruction-file sections the skills rely on, with starters. |
 | [`RULES-FOR-RULES.md`](RULES-FOR-RULES.md) | How to maintain the instruction file these skills live beside. |
 
 **Docs:** [ONBOARDING](docs/ONBOARDING.md) · [WRITING-ISSUES](docs/WRITING-ISSUES.md) ·

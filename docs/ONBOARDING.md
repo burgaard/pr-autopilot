@@ -37,14 +37,27 @@ mkdir -p .claude/skills
 cp -R /tmp/pr-autopilot/skills/* .claude/skills/
 ```
 
-`pr-autopilot` uses all six. Commit them: every developer and every review round reads the same
-copy.
+`pr-autopilot` uses six of them; the seventh, `autopilot-onboard`, sets the repo up and holds
+`HOST-CONTRACT.md`. Commit them: every developer and every review round reads the same copy.
+
+**`/autopilot-onboard` does most of steps 3 to 8 with you.** Commit or set aside any work in
+progress, start a new Claude Code session in the repo, and run it. It reads the repo first: CI,
+your lint and test commands (which it runs once, asking before any that reach containers, a
+database, the network or a paid service), commit style, branch protection, labels, your instruction
+file and settings. Then it asks what the code can't tell it, such as what in your repo can't be
+rebuilt and where your critical areas are. It drafts the instruction-file sections, config, review
+angles and permission guards as one diff, and applies only what you approve. It never commits, and
+never asks for a secret. Three things stay yours, and it tells you exactly what to do for each:
+branch protection (step 6), the webhook in your own settings (step 7), and the dry run (step 8),
+after you've merged the setup. Later, `/autopilot-onboard --check` reports what has drifted.
+
+The steps below are the manual path, and what the skill does with you.
 
 ## 3. Write the host contract into your instruction file
 
 The skills cite rules they don't contain. Those rules live in your instruction file (`CLAUDE.md`,
 `AGENTS.md`, or whichever your harness loads every session), under the headings
-[`HOST-CONTRACT.md`](../HOST-CONTRACT.md) lists. **Keep the headings exactly as written**: the
+[`HOST-CONTRACT.md`](../skills/autopilot-onboard/HOST-CONTRACT.md) lists. **Keep the headings exactly as written**: the
 skills find each section by its heading text.
 
 Each section in `HOST-CONTRACT.md` has a starter. Paste them in, then make these yours:

@@ -14,7 +14,7 @@ content.
 
 ## The instruction file
 
-[`HOST-CONTRACT.md`](../HOST-CONTRACT.md) lists the headings and gives a starter for each. The
+[`HOST-CONTRACT.md`](../skills/autopilot-onboard/HOST-CONTRACT.md) lists the headings and gives a starter for each. The
 starters work. What follows is how to make each section yours, and what a real one grew into.
 
 **Keep the headings exactly as written.** The skills find each section by its heading text, and a
@@ -128,8 +128,8 @@ A change whose outcome falls in one of these invokes `core-logic-contract` befor
 the autopilot's own judgement. Start narrow and add an area the first time a change in it surprises
 you in the PR body.
 
-**Requiring requirements approval.** By default you approve principles and answers, and, with
-notifications on, the requirements are sent to you for information without waiting. To approve the requirements too before any code, add
+**Requiring requirements approval.** By default you approve principles and answers, and read the
+requirements in the PR body before merging. To approve the requirements too before any code, add
 this exact sentence to the section:
 
 ```markdown
@@ -305,6 +305,6 @@ reason: a number with its reason survives the next edit; a number alone gets "im
 
 ## Further reading
 
-- [`HOST-CONTRACT.md`](../HOST-CONTRACT.md): every section, what it must say, and a starter.
+- [`HOST-CONTRACT.md`](../skills/autopilot-onboard/HOST-CONTRACT.md): every section, what it must say, and a starter.
 - [`RULES-FOR-RULES.md`](../RULES-FOR-RULES.md): why the instruction file is shaped this way.
 - [HOW-IT-WORKS](HOW-IT-WORKS.md): the loop, the state files and the safety model.

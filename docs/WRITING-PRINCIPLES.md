@@ -19,8 +19,7 @@ three layers:
    reviewer finds none, the requirement is the principle's, not the autopilot's taste.
 3. **Design and code.** Derived from the requirements, attacked again, reviewed in rounds.
 
-You don't approve the requirements by default. With notifications on, they are sent to you for
-information without waiting, and you read them in the PR before merging. You can require approving them too (see
+You don't approve the requirements by default: you read them in the PR body before merging. You can require approving them too (see
 [CUSTOMIZING](CUSTOMIZING.md#critical-areas)), but the design intent is that you don't need to:
 **if the principles are clear, everything below them is checkable against them**. A finding
 against a requirement is answered by citing the principle or the answer it follows from, never the
