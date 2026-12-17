@@ -56,9 +56,17 @@ Everything is optional. Put the settings you change in `.claude/pr-autopilot.jso
 | `notify.webhookEnv` | `PR_AUTOPILOT_SLACK_WEBHOOK_URL` | the `slack-webhook` backend: the env var holding the URL |
 | `notify.slackUsers` | `.claude/pr-autopilot-slack-users.json` | the `slack-webhook` backend: GitHub login → Slack member ID, for mentions |
 
+**A `notify` object in your own `~/.claude/pr-autopilot.json` replaces the repo's whole**: every
+`notify` key then comes from yours or its default, never from the repo's, so a backend from one file
+never runs with a command from the other. `"notify": {}` turns notifications off for you. The repo's
+file is shared, so a notifier there runs for everyone who runs the autopilot in the repo; set yours
+in your own file, and in the repo only one the whole team shares. In your own file, a relative
+`notify.slackUsers` is relative to that file. Every other key comes from the repo's file only, and
+either file failing to parse stops the script that reads it.
+
 A macOS notification through the `command` backend, passing the message as an argument so quotes in
-it can't break the script. The config is committed, so it runs on every machine that runs the
-autopilot:
+it can't break the script. Put it in your own file: in the repo's, it runs on every machine that
+runs the autopilot:
 
 ```json
 { "notify": { "backend": "command",
@@ -85,7 +93,8 @@ sessions in parallel, configure a board (`board.*`, and the `project` scope on `
    { "env": { "PR_AUTOPILOT_SLACK_WEBHOOK_URL": "<the webhook URL>" } }
    ```
 
-3. Set `"notify": { "backend": "slack-webhook" }` in `.claude/pr-autopilot.json`.
+3. Set `"notify": { "backend": "slack-webhook" }` in your own `~/.claude/pr-autopilot.json`, or in
+   the repo's `.claude/pr-autopilot.json` when every developer has the variable.
 4. For mentions, map each GitHub login (`gh api user --jq .login`) to a Slack member ID (Slack: your
    profile → ⋮ → Copy member ID) in `.claude/pr-autopilot-slack-users.json`:
    `{ "your-github-login": "<member ID>" }`. A webhook mentions only by member ID.

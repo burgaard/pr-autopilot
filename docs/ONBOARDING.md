@@ -37,8 +37,8 @@ mkdir -p .claude/skills
 cp -R /tmp/pr-autopilot/skills/* .claude/skills/
 ```
 
-`pr-autopilot` uses six of them; the seventh, `autopilot-onboard`, sets the repo up and holds
-`HOST-CONTRACT.md`. Commit them: every developer and every review round reads the same copy.
+`pr-autopilot` uses six of them. `autopilot-onboard` sets the repo up and holds `HOST-CONTRACT.md`;
+`topic-backfill` and `topic-file-editing` write and maintain topic files. Commit them: every developer and every review round reads the same copy.
 
 **`/autopilot-onboard` does most of steps 3 to 8 with you.** Commit or set aside any work in
 progress, start a new Claude Code session in the repo, and run it. It reads the repo first: CI,
@@ -68,7 +68,8 @@ Each section in `HOST-CONTRACT.md` has a starter. Paste them in, then make these
 3. **Critical areas**: the outcomes where a mistake costs money, data or trust. These are where the
    autopilot stops to agree principles with you before any code. Name the outcome, not the files.
    [CUSTOMIZING](CUSTOMIZING.md#critical-areas) has examples.
-4. **Topic Map**: leave it out if you have no architecture notes.
+4. **Topic Map**: leave it out if you have no architecture notes. Once the setup is merged,
+   `/topic-backfill` writes the first ones from the repo's history.
 
 The rest of the starters work as written. [`RULES-FOR-RULES.md`](../RULES-FOR-RULES.md) explains
 why the file is shaped this way.
@@ -76,7 +77,7 @@ why the file is shaped this way.
 ## 4. Configure (optional)
 
 Everything has a default. To change one, create `.claude/pr-autopilot.json` with only the keys you
-change. The keys are in [`skills/pr-autopilot/README.md`](../skills/pr-autopilot/README.md#configuration),
+change; your notifier goes in your own file instead (step 7). The keys are in [`skills/pr-autopilot/README.md`](../skills/pr-autopilot/README.md#configuration),
 and [CUSTOMIZING](CUSTOMIZING.md) explains when you'd change each.
 
 Create the ready label once:
@@ -119,7 +120,9 @@ In GitHub's branch protection for your default branch, require:
 ## 7. Notifications (optional, recommended)
 
 The autopilot stops for you a few times per issue, and tells you when a PR is ready. Without
-notifications you only find out by looking at the session. Two backends:
+notifications you only find out by looking at the session. Put the `notify` object in your own
+`~/.claude/pr-autopilot.json`, where it replaces the repo's whole: the repo's file is shared, and a
+notifier set there runs for everyone. Two backends:
 
 - **Slack**: an incoming webhook. Setup in
   [`skills/pr-autopilot/README.md`](../skills/pr-autopilot/README.md#slack-notifications).

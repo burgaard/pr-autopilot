@@ -18,11 +18,11 @@ counterpart.
 | [Asking the user](#asking-the-user) | yes | `pr-autopilot`, `issue-scoping`, `pr-review-triage`, `core-logic-contract` |
 | [Hand the user decisions in a shape they can answer](#hand-the-user-decisions-in-a-shape-they-can-answer) | yes | `pr-autopilot` *Deciding*, `issue-scoping` |
 | [An issue states a goal, not a design](#an-issue-states-a-goal-not-a-design) | yes | `issue-filing`, `issue-scoping`, `pr-review-triage` |
-| [Writing things down](#writing-things-down) | yes | `project-review`, `pr-review-triage`, `issue-scoping`, `core-logic-contract` |
+| [Writing things down](#writing-things-down) | yes | `project-review`, `pr-review-triage`, `issue-scoping`, `core-logic-contract`, `topic-backfill`, `topic-file-editing` |
 | [Testing strategy](#testing-strategy) | yes | Gate 2, `pr-autopilot`'s *Proof*, `core-logic-contract` |
 | [Measure runtime behaviour](#measure-runtime-behaviour) | yes | `pr-autopilot` step 1 |
 | [Critical areas](#critical-areas) | yes | `core-logic-contract`, `issue-scoping`, `pr-autopilot` step 1 |
-| [Topic Map](#topic-map) | optional | `project-review`, `core-logic-contract` |
+| [Topic Map](#topic-map) | optional | `project-review`, `core-logic-contract`, `topic-backfill`, `topic-file-editing` |
 
 A section can be short. A missing one is worse than a short one: a skill that cites it then applies
 its own default, which is rarely what you wanted.
@@ -271,8 +271,7 @@ the plan a contract document instead of a one-line plan. Name each area by the o
 not by the files.
 
 You approve the principles and answer the open questions. The requirements derived from them are
-attacked by a cold reviewer and, with notifications on, sent to you without waiting; you read them in
-the PR before merging.
+attacked by a cold reviewer, not waited on, and you read them in the PR body before merging.
 To approve them before any code instead, add the sentence *Requirements need my approval before
 code.* to this section.
 
@@ -293,7 +292,8 @@ A change whose outcome falls in one of these invokes `core-logic-contract` befor
 **Optional.** If your repo keeps architecture notes, one file per domain (these skills assume
 `docs/architecture/`), list them here: the paths that mean "read this", plus one trap. `project-review`
 hands matched topic files to its reviewers, and `core-logic-contract` writes its contract into one.
-Without a topic map those steps are skipped.
+Without a topic map those steps are skipped. `topic-backfill` writes the first files from the repo's
+history, and `topic-file-editing` keeps them to what a topic file may hold.
 
 **Starter:**
 

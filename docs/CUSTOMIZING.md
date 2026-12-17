@@ -6,7 +6,8 @@ Three things shape how the autopilot behaves in your repo, in order of how much 
    happens.
 2. **Review angles** in `.claude/review-angles.md`: what `project-review` checks beyond its four
    generic angles.
-3. **The config file** `.claude/pr-autopilot.json`: branch, label, board, notifications.
+3. **The config file** `.claude/pr-autopilot.json`: branch, label, board; and your own
+   `~/.claude/pr-autopilot.json` for your notifications.
 
 The examples below come from Seclai's repository, a production codebase of about 1.5 million lines
 where these skills were developed. They show what a mature setup looks like; take the shape, not the
@@ -205,6 +206,13 @@ A topic file holds what no single module can say: a decision and its reason, a t
 the one view of a contract several modules implement between them. It doesn't restate what the code
 does. When a Topic Map exists and the principles left questions open, `core-logic-contract` writes
 its principles and requirements into one; [WRITING-PRINCIPLES](WRITING-PRINCIPLES.md) quotes the opening of `run-endings.md`.
+
+**Starting from none.** `/topic-backfill` reads the repo's history for where changes went wrong
+(fixes, reverts, long review threads, bug issues), proposes topics ranked by that evidence, and
+drafts the ones you pick with only what the evidence shows. Expect short first files: a sentence with
+no evidence behind it is left out. `topic-file-editing` keeps them that way as they grow. Its `check-topic-docs.sh` checks the
+markdown links, the Topic Map's coverage, and the backticked file paths and line citations in the
+instruction file and topic files; run it in CI, with the settings at the top of the script.
 
 ## Review angles
 

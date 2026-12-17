@@ -71,6 +71,8 @@ Requires Claude Code, `gh`, `git` 2.31 or later, `jq`, and a GitHub repository.
 | [`skills/issue-scoping/`](skills/issue-scoping/SKILL.md) | One change or several; one site or a class. |
 | [`skills/core-logic-contract/`](skills/core-logic-contract/SKILL.md) | Principles first, for changes where a mistake costs money, data or trust. |
 | [`skills/project-review/`](skills/project-review/SKILL.md) | A multi-angle pre-PR review with a falsification pass. |
+| [`skills/topic-backfill/`](skills/topic-backfill/SKILL.md) | Writes a repo's first topic files from its history: where changes went wrong, each sentence backed by evidence. |
+| [`skills/topic-file-editing/`](skills/topic-file-editing/SKILL.md) | Cuts or rewrites a topic file without making a true sentence false, and `check-topic-docs.sh`, which checks the references between the docs. |
 | [`HOST-CONTRACT.md`](skills/autopilot-onboard/HOST-CONTRACT.md) | The instruction-file sections the skills rely on, with starters. |
 | [`RULES-FOR-RULES.md`](RULES-FOR-RULES.md) | How to maintain the instruction file these skills live beside. |
 

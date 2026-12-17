@@ -24,7 +24,9 @@ elif [ -n "${CLAUDE_CODE_SESSION_ID:-}" ]; then
   session="claude --resume $CLAUDE_CODE_SESSION_ID"
 fi
 
-case $(cfg .notify.backend none) in
+# Assigned first: set -e does not stop on a failure inside a case word.
+backend=$(cfg .notify.backend none)
+case $backend in
   none)
     echo "notifications are off (.notify.backend is none): nothing sent" >&2 ;;
 

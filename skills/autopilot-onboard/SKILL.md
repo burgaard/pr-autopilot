@@ -100,7 +100,9 @@ gives. Number every question.
     never recommend it because the areas are critical: every critical area is;
   - whether a surface is a public contract that clients depend on;
   - how to resolve each conflicting rule. Never resolve one by deleting the user's rule.
-- **As multiple choice**: the notifier backend, and whether to use a board.
+- **As multiple choice**: the notifier backend, and whether to use a board. The notifier goes in
+  the user's own `~/.claude/pr-autopilot.json` (merged, never replaced), which wins over the repo's
+  file for `notify`; it goes in the repo's file only when the user says every developer shares it.
 
 Never ask for a webhook URL or any other secret. Give the user the exact JSON to add to their own
 `~/.claude/settings.json` (`skills/pr-autopilot/README.md`, *Slack notifications*), unless the
@@ -123,10 +125,13 @@ variable is already set: test only that it is non-empty, never print it.
    already covers it.
 
    The user's existing rules stay word for word, except where a conflict was resolved. Leave out the
-   *Topic Map* unless the repo already keeps architecture notes, in which case map those.
+   *Topic Map* unless the repo already keeps architecture notes, in which case map those; without
+   them, the handover names `/topic-backfill` as the next step once the setup is merged.
 2. **`.claude/pr-autopilot.json`**, with only the keys that differ from the defaults:
    `instructionFiles` listing every file that holds a contract section, `commitStyle` from the log,
-   and the notifier and board answers.
+   and the board answer; the notifier answer only when the user said every developer shares it.
+   Otherwise the notifier is drafted as its own item: the `notify` object merged into the user's
+   `~/.claude/pr-autopilot.json`.
 3. **`.claude/review-angles.md`**, from `review-angles.example.md` in `project-review`, with the
    surfaces, error tracker and logging setup the inventory found. An angle encodes a fact the
    reviewer cannot see from the diff; drop one that would only say "check X".
@@ -179,4 +184,5 @@ so it sees the setup only once that is merged, and settings load when a session 
 4. check that the gates ran the commands from step 2, the route matched expectations (a change in a
    critical area stops with a principles document), and the PR body reads well.
 
-End with what was applied, what was declined, and the branch-protection items still open.
+End with what was applied, what was declined, and the branch-protection items still open; with no
+topic files, name `/topic-backfill` as the next step once the setup is merged.

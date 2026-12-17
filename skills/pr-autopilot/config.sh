@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Reads .claude/pr-autopilot.json at the repo root, falling back to the defaults below.
+# Reads .claude/pr-autopilot.json at the repo root, falling back to the defaults below. When the
+# user's own file (PR_AUTOPILOT_USER_CONFIG, default ~/.claude/pr-autopilot.json) has a "notify"
+# object, every .notify setting comes from it and none from the repo's: notifications are per person,
+# the repo's file is shared, and a backend from one file must never run with a command from the other.
 # Sourced by the other scripts for cfg(); run directly, prints one setting: config.sh <name>.
 
 pr_autopilot_root=$(git rev-parse --show-toplevel 2>/dev/null) || {
@@ -7,10 +10,26 @@ pr_autopilot_root=$(git rev-parse --show-toplevel 2>/dev/null) || {
   exit 2
 }
 pr_autopilot_config="$pr_autopilot_root/.claude/pr-autopilot.json"
+pr_autopilot_user_config=${PR_AUTOPILOT_USER_CONFIG:-$HOME/.claude/pr-autopilot.json}
 
-cfg() { # <jq path> <default>
-  local value=
-  [ ! -f "$pr_autopilot_config" ] || value=$(jq -r "$1 // empty" "$pr_autopilot_config")
+cfg() { # <jq path> <default>; fails, naming the file, when the file it reads is not valid JSON
+  local file=$pr_autopilot_config value=
+  case $1 in
+    .notify.*)
+      if [ -f "$pr_autopilot_user_config" ]; then
+        jq empty "$pr_autopilot_user_config" 2>/dev/null ||
+          { echo "pr-autopilot: $pr_autopilot_user_config is not valid JSON" >&2; return 2; }
+        jq -e 'has("notify")' "$pr_autopilot_user_config" >/dev/null 2>&1 && file=$pr_autopilot_user_config
+      fi ;;
+  esac
+  if [ -f "$file" ]; then
+    jq empty "$file" 2>/dev/null || { echo "pr-autopilot: $file is not valid JSON" >&2; return 2; }
+    value=$(jq -r "$1 // empty" "$file")
+  fi
+  # A relative path in the user's file is relative to that file, not to each repo.
+  if [ "$1" = .notify.slackUsers ] && [ "$file" = "$pr_autopilot_user_config" ] && [ -n "$value" ]; then
+    case $value in /*) ;; *) value="$(dirname "$file")/$value" ;; esac
+  fi
   printf '%s\n' "${value:-$2}"
 }
 
