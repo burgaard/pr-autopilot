@@ -21,8 +21,9 @@ starters work. What follows is how to make each section yours, and what a real o
 **Keep the headings exactly as written.** The skills find each section by its heading text, and a
 skill that cites a missing section applies its own default.
 
-**Watch the file's size.** An instruction file loaded every session has a budget in your harness,
-and past it the end of the file may be silently dropped. Seclai's `CLAUDE.md` states its own limit
+**Watch the file's size.** An instruction file loaded every session costs context in every
+session, and a longer one is followed less reliably; Claude Code warns in `/status` from 40,000
+characters. Seclai's `CLAUDE.md` states its own limit
 at the top of *Where new documentation goes* and routes everything feature-specific out to topic
 files. [`RULES-FOR-RULES.md`](../RULES-FOR-RULES.md) §1 and §4 explain why.
 

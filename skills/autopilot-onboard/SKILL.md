@@ -151,8 +151,9 @@ code shows. Present what it changed.
 
 Present a numbered list: one item per file, plus the ready label if `gh label list` lacks it, with
 the path of `onboard.diff`. Say for each what it changes and why, and report the instruction file's
-size in characters before and after, against its stated budget. With no budget, say so: past its
-host's limit an instruction file is truncated silently, so the rules at its end stop loading.
+size in characters before and after, against its stated budget. With no budget, say so, with the
+host's warning threshold (40,000 characters in Claude Code with a 200K context window): a longer
+file is followed less reliably.
 
 Apply only the items the user approves, as approved: an item they edited is applied as edited. Run
 `gh label create` only when approved. Leave everything uncommitted.

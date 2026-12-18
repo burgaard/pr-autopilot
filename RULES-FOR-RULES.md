@@ -10,16 +10,17 @@ rather than a copy of our own rules.
 
 ---
 
-## 1. The file has a size budget, and going over it fails silently
+## 1. The file has a size budget, and going over it degrades quietly
 
-If an instruction file grows past whatever limit its host imposes, it gets truncated and nothing
-tells you. The rules at the bottom simply stop being loaded. Most of what follows comes out of that,
-because it means capacity is finite and contested, and every addition you make is really a
-subtraction from something else.
+An instruction file loaded at the start of every session costs context in every session, and a
+longer one is followed less reliably. [Anthropic's guidance](https://code.claude.com/docs/en/memory)
+is under 200 lines, and Claude Code warns in `/status` once a file passes 40,000 characters (with a
+200K context window). Nothing fails past either point: rules just get followed less, and nothing
+tells you which. Most of what follows comes out of that, because it means capacity is finite and
+contested, and every addition you make is really a subtraction from something else.
 
-We put the budget in the file itself, as a number. Ours is 150,000 characters, and although the file
-only sits at about a quarter of that, having the number written down is still what stops it
-drifting.
+Put the budget in the file itself, as a number, at or below where your harness starts warning.
+Having the number written down is what stops the file drifting.
 
 ## 2. Separate the irreversible from the merely important
 
@@ -133,5 +134,5 @@ are actually load-bearing.
 Every rule above earns its place by making some other text unnecessary. The size budget forces that
 trade, the topic map gives the displaced detail somewhere to live, and the self-correction section
 stops each incident from turning into a new paragraph. A file maintained this way tends to converge.
-One maintained by adding a rule per incident does not, and it will keep growing until it gets
-truncated, at which point the rules at the bottom stop being loaded and nobody notices.
+One maintained by adding a rule per incident does not, and it keeps growing until it is followed
+less reliably, and nobody notices which rules went first.
