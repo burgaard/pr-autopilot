@@ -16,6 +16,55 @@ fact only you have.
 It is a set of [Claude Code skills](https://docs.claude.com/en/docs/claude-code/skills), plus a few
 shell scripts, that you copy into your repo.
 
+## How it compares to `/ship` and `/steward`
+
+Claude Code's [`/ship` and `/steward`](https://code.claude.com/docs/en/ship-command) get a change
+you've written ready to merge. `/ship` opens the PR and reviews it with `/code-review`; both then
+work on CI, conflicts and review comments until the PR is merged or closed, for up to seven days.
+If you write the code yourself, they are the better tool for that last mile: little to set up, four
+code hosts, and Claude Code blocks Claude's own merge and force-push commands while it works
+unprompted.
+
+pr-autopilot does more of the job:
+
+| | `/ship` and `/steward` | pr-autopilot |
+|---|---|---|
+| Starts from | A change you've written | An issue |
+| Plans and writes the code | No | Yes, after you settle the plan |
+| Design decisions on the way | Yours in your code; Claude's in its fixes | Its own, each attacked by a fresh reviewer and logged on the PR |
+| Review findings | Works on what it judges a problem; answers comments | Classified by evidence; "nothing" is an answer; review ends on a round with nothing new |
+| When it asks you | At permission prompts and before its own commit and push; in auto mode, rarely | A short, written list of stops; critical decisions are settled with you in a contract document |
+
+The judgment works with the built-ins too. [`skills/steward/`](skills/steward/SKILL.md) holds house
+rules that `/ship`'s watch, `/steward` and PR Steward read from `.claude/skills/steward/SKILL.md`
+(PR Steward from the default branch, a watch from your checkout), so they judge findings by
+`pr-review-triage` on any PR, autopilot or not. Where the file and a developer's own PR Steward
+settings disagree, the file applies.
+
+Keep them off each other's PRs. On a PR pr-autopilot is still working on, don't start `/steward`:
+two watches would push to one branch. For the same reason pr-autopilot's PR body starts with
+`<!-- claude-pr-steward-disable -->`, so PR Steward leaves its PRs alone.
+
+## How it compares to superpowers
+
+[superpowers](https://github.com/obra/superpowers) also works unattended once you've agreed what to
+build: its `subagent-driven-development` skill runs a plan to the end, makes its own "rulings, not
+stalls", and stops for only four things. If you want a general workflow from brainstorm to branch,
+it covers more ground. The difference is where each stops and how each judges a review finding:
+
+| | superpowers | pr-autopilot |
+|---|---|---|
+| Starts from | A spec you brainstorm together, then a plan | An issue; for critical code, principles you agree before requirements |
+| Its own decisions | A ledger; "Rulings I made" in its final message | Each attacked by a fresh reviewer, logged on the PR, the ones you'd dispute at the top of its body |
+| Review findings | By severity; Minor ones deferred | By evidence; "nothing" is an answer |
+| When review ends | When findings are addressed, or after five fix rounds, when it rules on the rest | On a round that finds nothing new |
+| A fix that keeps needing fixes | A more capable model from round four | A missing requirement, settled before more fixes |
+| After the PR opens | Yours: it offers to open the PR and leaves the feedback to you | Its own: review rounds, CI, replies, then the ready label |
+
+Both have a skill for answering review comments: superpowers' `receiving-code-review` and
+`pr-review-triage`. We haven't measured which one Claude picks with both installed, so name the one
+you want when you ask.
+
 ## Why it exists
 
 Three stages of a modern change are machine-driven: a model writes it, a model reviews it, and a
@@ -68,6 +117,7 @@ Requires Claude Code, `gh`, `git` 2.31 or later, `jq`, and a GitHub repository.
 | [`skills/pr-autopilot/`](skills/pr-autopilot/SKILL.md) | The loop, and the scripts it runs: review rounds, board status, blockers, notifications. |
 | [`skills/autopilot-onboard/`](skills/autopilot-onboard/SKILL.md) | Sets up a repo for the autopilot: measures it, asks what the code can't say, drafts the setup as one diff for your approval. |
 | [`skills/pr-review-triage/`](skills/pr-review-triage/SKILL.md) | How each review finding is classified by its evidence, counted by sites, and given a disposition. Usable on its own. |
+| [`skills/steward/`](skills/steward/SKILL.md) | House rules for `/ship`'s watch, `/steward` and PR Steward: judge each finding by its evidence first. Usable on its own, with `pr-review-triage`. |
 | [`skills/issue-filing/`](skills/issue-filing/SKILL.md) | What earns a backlog entry, and what doesn't. Usable on its own. |
 | [`skills/issue-scoping/`](skills/issue-scoping/SKILL.md) | One change or several; one site or a class. |
 | [`skills/core-logic-contract/`](skills/core-logic-contract/SKILL.md) | Principles first, for changes where a mistake costs money, data or trust. |

@@ -291,7 +291,8 @@ Stop instead while a question under *Stops for the user* is open.
   carries commit messages to `<default>`.
 - `git push -u origin HEAD`.
 - `gh pr create --title "<summary line>" --body-file <file>`. The body is `issue-scoping` §8's text,
-  in these sections, each rewritten to the final state at every edit and never appended to:
+  in these sections, each rewritten to the final state at every edit and never appended to. Its
+  first line is `<!-- claude-pr-steward-disable -->`, so PR Steward doesn't push to the branch too.
   - **Summary**: the goal, what the change does and the design, in a few lines; the requirements
     and non-goals by link to where they are written: the issue, or a contract file in the diff. A
     core-logic contract's requirements are in no issue, so with no contract file in the diff they go

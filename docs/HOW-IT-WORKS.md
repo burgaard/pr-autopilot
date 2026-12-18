@@ -22,6 +22,7 @@ decided at the end.
 | `project-review` | A pre-PR review from several angles at once, each finding falsified before it's reported. |
 | `pr-review-triage` | What happens to each review finding: its evidence class, how many sites, and a disposition. |
 | `issue-filing` | Whether something earns an issue at all, and how to file it without duplicates. |
+| `steward` | House rules that `/ship`'s watch, `/steward` and PR Steward read: the core of `pr-review-triage`, for PRs the autopilot isn't running. |
 | `autopilot-onboard` | Sets a repo up: measures it, asks what the code can't say, drafts the setup as one diff for your approval. Holds `HOST-CONTRACT.md`. |
 | `topic-backfill` | Writes the first topic files from the repo's history, for the Topic Map. |
 | `topic-file-editing` | Cuts or rewrites a topic file, checked against the code. |

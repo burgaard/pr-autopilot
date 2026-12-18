@@ -6,6 +6,7 @@ First release as `pr-autopilot`.
 - `autopilot-onboard`: sets up a repo for the autopilot, or checks one for drift.
 - `issue-scoping`, `core-logic-contract` and `project-review`, ported as generic skills.
 - `pr-review-triage` and `issue-filing`, updated from the versions published here before.
+- `steward`: house rules for `/ship`'s watch, `/steward` and PR Steward, so they judge findings by `pr-review-triage`. pr-autopilot's PR body opens with PR Steward's disable marker, so the two never push to one branch.
 - `HOST-CONTRACT.md`: the instruction-file sections the skills cite.
 - `topic-backfill`: audits past fixes for unfixed sibling sites, and drafts a repo's first topic files from its history.
 - `topic-file-editing`, ported as a generic skill, with `check-topic-docs.sh` (`TRIGGER_MAX_LINES` flags a Topic Map trigger naming a whole directory or long file).
