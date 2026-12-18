@@ -4,8 +4,10 @@
 first run:
 
 1. **Install the skills.** Copy every folder under `skills/` into your repo's `.claude/skills/`.
-   `pr-autopilot` uses all but `autopilot-onboard`, which sets the repo up: run `/autopilot-onboard`
-   to do steps 2, 4 and 5 with you.
+   `pr-autopilot` uses `pr-review-triage`, `issue-filing`, `issue-scoping`, `core-logic-contract` and
+   `project-review`. `autopilot-onboard` sets the repo up: run `/autopilot-onboard` to do steps 2, 4
+   and 5 with you. `steward/` sets PR Steward's and `/steward`'s rules for the whole repo: if the repo
+   already has a `.claude/skills/steward/SKILL.md`, merge the two by hand or leave it out.
 2. **Add the host contract.** Your instruction file (`CLAUDE.md`, `AGENTS.md`, …) needs the sections
    `autopilot-onboard/HOST-CONTRACT.md` lists, under those exact headings. Its starters are a working first draft.
 3. **Tools.** Claude Code with the `claude` CLI logged in, `gh` (logged in, with the `repo` scope;

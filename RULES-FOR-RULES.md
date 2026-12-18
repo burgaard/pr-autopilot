@@ -90,10 +90,11 @@ a subagent, and the file says why: the subagent gets the instruction file but no
 produced the diff, and not inheriting that belief is the whole mechanism. A checklist you walk
 through in your own head is not the same thing.
 
-We run three prompts in parallel. One asks it to falsify each claim the summary is about to make.
+We run four prompts in parallel. One asks it to falsify each claim the summary is about to make.
 One asks it to break each new function that derives a fact, by producing an input where the tests
 pass and the code is still wrong. The third asks it to read the prose that was added and say which
-sentences assert a fact, and whether each one is true.
+sentences assert a fact, and whether each one is true. The fourth lists each caller of every changed
+function and names one whose behaviour, comment, test or doc the change makes wrong.
 
 Passing the gate means reporting what came back, including when nothing did.
 

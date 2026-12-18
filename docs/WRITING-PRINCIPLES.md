@@ -41,7 +41,8 @@ you.
 ## Principles outlive the PR
 
 Approved principles don't end with the change they were written for. When your instruction file has
-a *Topic Map*, the principles and requirements are written into the topic file for that area, which
+a *Topic Map* and the principles left questions open, the principles and requirements are written
+into the topic file for that area, which
 you approve in the PR. From then on, every session whose work touches that area finds the file
 through its Topic Map entry and reads it first. So the next change, and the one after, follows the
 same design, conventions and decisions, made by sessions that never saw how they were reached. That

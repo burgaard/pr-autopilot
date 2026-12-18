@@ -38,7 +38,10 @@ cp -R /tmp/pr-autopilot/skills/* .claude/skills/
 ```
 
 `pr-autopilot` uses six of them. `autopilot-onboard` sets the repo up and holds `HOST-CONTRACT.md`;
-`topic-backfill` and `topic-file-editing` write and maintain topic files. Commit them: every developer and every review round reads the same copy.
+`topic-backfill` and `topic-file-editing` write and maintain topic files. `steward` sets the rules
+PR Steward, `/ship` and `/steward` follow for every developer in the repo: if the repo already has a
+`.claude/skills/steward/SKILL.md`, the copy overwrites it, so merge the two by hand or leave it out.
+Commit them: every developer and every review round reads the same copy.
 
 **`/autopilot-onboard` does most of steps 3 to 8 with you.** Commit or set aside any work in
 progress, start a new Claude Code session in the repo, and run it. It reads the repo first: CI,

@@ -19,7 +19,7 @@ if [ -z "$status" ]; then
   # Project numbers are unique per owner only, so match the owner too: an organization or a user.
   query='query($owner:String!,$name:String!,$n:Int!,$field:String!){repository(owner:$owner,name:$name){issue(number:$n){projectItems(first:20){nodes{project{number owner{... on Organization{login} ... on User{login}}} fieldValueByName(name:$field){... on ProjectV2ItemFieldSingleSelectValue{name}}}}}}}'
   gh api graphql -F owner='{owner}' -F name='{repo}' -F n="$issue" -f field="$field" -f query="$query" --jq \
-    ".data.repository.issue.projectItems.nodes[] | select(.project.number == $board and .project.owner.login == \"$owner\") | .fieldValueByName.name // empty"
+    ".data.repository.issue.projectItems.nodes[] | select(.project.number == $board and (.project.owner.login | ascii_downcase) == (\"$owner\" | ascii_downcase)) | .fieldValueByName.name // empty"
   exit 0
 fi
 

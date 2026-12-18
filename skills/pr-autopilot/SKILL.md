@@ -210,7 +210,7 @@ that no longer exist, never this one's.
    search finds none (`issue-filing`; this rule is the user's standing request, so it meets that
    skill's bar). If the search finds more than one open issue for the same work, stop and ask the
    user which one is the intent and what happens to the others.
-2. **Scope it with `issue-scoping`.** If the work will fulfil only part of it, a decision
+2. **Invoke `issue-scoping` and scope the work with it.** If the work will fulfil only part of it, a decision
    (*Deciding*) at the start or mid-flight, that part becomes the intent. Use an existing issue for it, or file one.
    Chain dependent parts with blocked-by (`issue-filing` §4), and give the part whichever of the
    larger issue's blockers it needs.
@@ -221,7 +221,8 @@ that no longer exist, never this one's.
    `.claude/skills/pr-autopilot/status.sh <N>` prints the in-progress or in-review status name.
    Stop too if `git status --porcelain` shows changes this work did not make: a new branch carries
    them into the PR. On `<default>`: `git fetch origin <default>`, then `git switch -c <N>-<short-kebab-name>
-   origin/<default>`. On a branch that doesn't start with `<N>-`,
+   origin/<default> && .claude/skills/pr-autopilot/state.sh move <default>`, so decisions logged
+   before the branch existed go with it. On a branch that doesn't start with `<N>-`,
    including after the intent changes: `git branch -m <N>-<name> &&
    .claude/skills/pr-autopilot/state.sh move <old-branch>`, one command, so no prune runs between
    them and deletes the state before it moves; a non-zero exit from `move` is a stop. Once the PR exists, the branch stays as it is.
@@ -269,8 +270,8 @@ callers a new outcome carries `issue-scoping` §7's check.
 
 Implement, then pass Gates 1–3 of the host instructions' *Quality gates*. Gate 3 is `fresh-review.sh local <body-file>`, run like
 a round (step 6), where `<body-file>`, in your scratchpad, holds the PR body as it will read after
-the next push. Triage
-its findings with `pr-review-triage` and write the record to the path it prints before editing for
+the next push. Invoke
+`pr-review-triage` unless this session already has, triage its findings with it, and write the record to the path it prints before editing for
 any of them; a fix runs it again. After the first round a `local` round reviews only what changed
 since the previous one when the script can tell that is safe, and the whole change otherwise. It reviews
 a snapshot of the index plus tracked changes and refuses to run while untracked files exist, so
@@ -347,7 +348,7 @@ header says what its other exit codes mean; a broken round is never an empty one
 answered by replies alone, so there is nothing new to review: the loop ends.
 
 Read the round's result, its review body and its new inline threads (`pr-review-triage`'s first
-query). Triage every round that posted anything, re-raises included, and write its record (§13) to
+query). Invoke `pr-review-triage` unless this session already has, and triage every round that posted anything, re-raises included, and write its record (§13) to
 `triage-<pr>-<sha>.md` in the branch's state folder (*Deciding* step 5),
 `<sha>` being the reviewed head `fresh-review.sh status` prints, before editing for any finding.
 **A round with no new finding, inline or in the body, ends the loop**: go to step 7. A finding that

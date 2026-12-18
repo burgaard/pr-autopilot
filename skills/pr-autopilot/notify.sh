@@ -68,7 +68,8 @@ case $backend in
       'def esc: gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;");
        {text: (["\($prefix): \($checkout | esc) `\($branch | esc)`", ($msg | esc), $links]
          | map(select(. != "")) | join("\n"))}' |
-      curl -sS --fail -X POST -H 'Content-Type: application/json' --data @- "$url" ;;
+      curl -sS --fail -X POST -H 'Content-Type: application/json' --data @- \
+        --config <(printf 'url = "%s"\n' "$url") ;; # the URL is a secret: never in argv, where ps shows it
 
   *) echo "unknown .notify.backend: use none, slack-webhook or command" >&2; exit 2 ;;
 esac

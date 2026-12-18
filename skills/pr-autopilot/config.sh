@@ -47,7 +47,7 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
     ready-label) cfg .readyLabel "Ready to Merge" ;;
     commit-summary-style) cfg .commitStyle.summary "a past-tense summary line (Fixed …, Added …)" ;;
     commit-review-round) cfg .commitStyle.reviewRound "Addressed review comments" ;;
-    board) [ -n "$(cfg '.board.number' "")" ] && echo on || echo off ;;
+    board) n=$(cfg '.board.number' ""); [ -n "$n" ] && echo on || echo off ;; # in a test, set -e would not stop on a parse failure
     board-status) # <in-progress|in-review|backlog>
       case ${2:-} in
         in-progress) cfg .board.inProgress "In progress" ;;

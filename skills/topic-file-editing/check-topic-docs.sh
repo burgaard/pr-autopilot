@@ -63,6 +63,7 @@ links() {
           case $target in *"$(basename "$topic_dir")/"* | *"$(basename "$instructions")"*) ;; *) continue ;; esac
         fi
         path=${target%%#*}
+        case $path in /*) path=${path#/}; dir=. ;; *) dir=$(dirname "$f") ;; esac # GitHub resolves /x from the root
         anchor=
         [ "$path" = "$target" ] || anchor=${target#*#}
         if [ -z "$path" ]; then

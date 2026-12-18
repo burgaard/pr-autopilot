@@ -10,6 +10,7 @@ secrets='hooks\.slack\.com/services/T|\bU0[A-Z0-9]{8,}\b'
 # Words that appear in the source repo and mean nothing in a generic skill.
 private='seclai|backend/api|frontend/app|src/api|events\.track|sentry_?budget|db_errors|knowledge.base|agent.run|step.run|podman|alembic|pr-cycle|loop-bodies'
 
+git rev-parse --git-dir >/dev/null || exit 2 # outside a checkout, files() lists nothing and "clean" would be false
 # Tracked and untracked-but-not-ignored files, so it also checks work not yet staged.
 files() { git ls-files -z --cached --others --exclude-standard | grep -zv '^scripts/leak-check\.sh$'; }
 

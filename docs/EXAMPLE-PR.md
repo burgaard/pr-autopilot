@@ -102,7 +102,7 @@ Each test below was run against the listed mutants, and each mutant fails it on 
 
 The full log has 23 entries, posted as a PR comment. Six are below, each after a note on what it shows.
 
-*Routing.* The run found approved principles from an earlier dry run and used them, saying where the approval is (entry 3 of that run).
+*Routing.* The run found approved principles from an earlier dry run and used them, saying where the approval is (entry 3 of that run). This run predates per-branch state: a current run never reuses a dry run's decisions, and treats its log as evidence to ask you about, not as your answer.
 
 #### 2. autopilot: route as core logic, with P1–P5 from the dry run as the approved principles
 

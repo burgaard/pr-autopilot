@@ -142,6 +142,7 @@ delta_base() { # <reviewed commit> <the branch commit it stands for>
 
 git worktree prune
 round_dir=$(mktemp -d "$(cd /tmp && pwd -P)/pr-autopilot-${pr:-none}-XXXXXX")
+trap 'rm -rf "$round_dir"' EXIT
 mkdir "$round_dir/out"
 tree="$round_dir/tree"
 # The flags keep the runner's git config (color, prefixes, external diff) out of the patch.
@@ -209,7 +210,7 @@ if [ "$mode" != local ]; then
     stop unreviewed "no fresh-review.sh local run reviewed the tree at $reviewed_head: run it, triage, then run this again; commit and push first only if something changed"
 fi
 git worktree add -q --detach "$tree" "$reviewed_head"
-trap 'git worktree remove --force "$tree" >/dev/null 2>&1 || true' EXIT
+trap 'git worktree remove --force "$tree" >/dev/null 2>&1 || true; rm -rf "$round_dir"' EXIT
 
 # The reviewer gets the host instructions as they stand in the reviewed tree.
 : >"$round_dir/instructions.md"
