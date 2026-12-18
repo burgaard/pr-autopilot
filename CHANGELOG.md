@@ -1,7 +1,5 @@
 # Changelog
 
-## 1.0.0
-
 First release as `pr-autopilot`.
 
 - `pr-autopilot`: takes an issue to a reviewed PR labelled ready to merge, with a `--dry-run` mode.
