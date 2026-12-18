@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leak check
+        run: bash scripts/leak-check.sh
+      - name: Record format fixtures
+        run: bash tests/records.test.sh
+      - name: Config lookup order
+        run: bash tests/config.test.sh
+      - name: Topic docs check fixtures
+        run: bash tests/check-topic-docs.test.sh
+      - name: Per-branch state folders
+        run: bash tests/state.test.sh
+      - name: Shell syntax
+        run: for f in skills/*/*.sh scripts/*.sh tests/*.sh; do bash -n "$f"; done
+      - name: Example config parses
+        run: jq empty skills/pr-autopilot/pr-autopilot.example.json

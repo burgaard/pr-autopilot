@@ -10,34 +10,34 @@ rather than a copy of our own rules.
 
 ---
 
-## 1. The file has a size budget, and going over it fails silently
+## 1. The file has a size budget, and going over it degrades quietly
 
-If an instruction file grows past whatever limit its host imposes, it gets truncated and nothing
-tells you. The rules at the bottom simply stop being loaded. Most of what follows comes out of that,
-because it means capacity is finite and contested, and every addition you make is really a
-subtraction from something else.
+An instruction file loaded at the start of every session costs context in every session, and a
+longer one is followed less reliably. [Anthropic's guidance](https://code.claude.com/docs/en/memory)
+is under 200 lines, and Claude Code warns in `/status` once a file passes 40,000 characters (with a
+200K context window). Nothing fails past either point: rules just get followed less, and nothing
+tells you which. Most of what follows comes out of that, because it means capacity is finite and
+contested, and every addition you make is really a subtraction from something else.
 
-We put the budget in the file itself, as a number. Ours is 150,000 characters, and although the file
-only sits at about a quarter of that, having the number written down is still what stops it
-drifting.
+Put the budget in the file itself, as a number, at or below where your harness starts warning.
+Having the number written down is what stops the file drifting.
 
 ## 2. Separate the irreversible from the merely important
 
 Open with a short numbered list of the actions that destroy state you cannot restore from your
 working tree, and do not mark anything else that way.
 
-Ours has seven entries: no commits or pushes, no `git stash`, no destructive git operations without
-approval, no resetting the shared database, no migrating the runtime database, no test targets that
-start containers, and no container commands at all.
+Ours has seven entries. Three are about git (commits and pushes, stashing, destructive operations),
+and the rest protect shared local state that other work depends on: a database, and the containers
+that serve it.
 
 The value is in the marking rather than in the list itself. When seven things are marked "never" an
 agent can hold all seven at once, whereas if forty things are bolded then none of them really are.
 
 We also give every entry its reason, because the reason is what makes a rule survive a situation its
-author did not anticipate. "Never run the root `make db-reset`" is the kind of rule an agent will
-work around under pressure. "Never run it, because it destroys a Postgres volume holding manually
-created test data that cannot be regenerated, along with every other checkout's database" is one it
-will not.
+author did not anticipate. "Never run the database reset target" is the kind of rule an agent will
+work around under pressure. "Never run it, because it deletes a shared volume holding hand-made test
+data that cannot be regenerated" is one it will not.
 
 ## 3. Use numbers rather than adjectives
 
@@ -90,10 +90,11 @@ a subagent, and the file says why: the subagent gets the instruction file but no
 produced the diff, and not inheriting that belief is the whole mechanism. A checklist you walk
 through in your own head is not the same thing.
 
-We run three prompts in parallel. One asks it to falsify each claim the summary is about to make.
+We run four prompts in parallel. One asks it to falsify each claim the summary is about to make.
 One asks it to break each new function that derives a fact, by producing an input where the tests
 pass and the code is still wrong. The third asks it to read the prose that was added and say which
-sentences assert a fact, and whether each one is true.
+sentences assert a fact, and whether each one is true. The fourth lists each caller of every changed
+function and names one whose behaviour, comment, test or doc the change makes wrong.
 
 Passing the gate means reporting what came back, including when nothing did.
 
@@ -134,5 +135,5 @@ are actually load-bearing.
 Every rule above earns its place by making some other text unnecessary. The size budget forces that
 trade, the topic map gives the displaced detail somewhere to live, and the self-correction section
 stops each incident from turning into a new paragraph. A file maintained this way tends to converge.
-One maintained by adding a rule per incident does not, and it will keep growing until it gets
-truncated, at which point the rules at the bottom stop being loaded and nobody notices.
+One maintained by adding a rule per incident does not, and it keeps growing until it is followed
+less reliably, and nobody notices which rules went first.
