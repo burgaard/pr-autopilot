@@ -222,8 +222,9 @@ that no longer exist, never this one's.
    Stop too if `git status --porcelain` shows changes this work did not make: a new branch carries
    them into the PR. On `<default>`: `git fetch origin <default>`, then `git switch -c <N>-<short-kebab-name>
    origin/<default>`. On a branch that doesn't start with `<N>-`,
-   including after the intent changes: `git branch -m <N>-<name>`, and rename the state files
-   named with the old branch, beside *Deciding* step 5's log, to match. Once the PR exists, the branch stays as it is.
+   including after the intent changes: `git branch -m <N>-<name> &&
+   .claude/skills/pr-autopilot/state.sh move <old-branch>`, one command, so no prune runs between
+   them and deletes the state before it moves; a non-zero exit from `move` is a stop. Once the PR exists, the branch stays as it is.
 4. **The intent checks**, run here, on every resume, and before the label (step 8), for the
    intent and, once the PR exists, for each issue in its closing list. Stop per *Stops for the user* if any
    fails:
@@ -301,6 +302,9 @@ Stop instead while a question under *Stops for the user* is open.
   - **Decisions**: every other live entry, the user's included, that a reviewer could otherwise
     re-find as a defect, grouped under a heading per area the change touches, one line each.
     Superseded entries, round triage and the attack's findings stay in the log.
+  - **Same defect elsewhere**, when the change fixes a defect: `issue-scoping` §4's count, as the
+    property, the searches run, and each other site's outcome (fixed here, filed as #N, or left with
+    the reason). *None found* names the searches. The log entry holds the sites themselves.
   - Step 1's probe results, and **Proof**: for each thing the body says the change does, the test
     that fails without it and the mutants it ran against (*Testing strategy*), a probe's
     command and output, or a query and its result. A claim with no proof is deleted from the body.

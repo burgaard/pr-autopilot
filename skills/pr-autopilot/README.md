@@ -102,7 +102,9 @@ sessions in parallel, configure a board (`board.*`, and the `project` scope on `
 
 ## State
 
-The repository keeps its round state under `.git/pr-autopilot/` in its main git folder, shared by
-every worktree and keyed by branch: review outputs, triage records and the decision log. Removing a
-worktree leaves it in place. Nothing there is committed; the decision log is also posted as a PR
-comment, so a lost clone can resume from the PR.
+Each branch's round state is a folder under `pr-autopilot/branches/` in the main git folder, shared by
+every worktree: review outputs, triage records and the decision log. A run reads only its own
+branch's folder. `state.sh prune` removes the folders of deleted branches, and each run starts with
+it; `state.sh prune --legacy` also clears the flat files older versions left in `pr-autopilot/`.
+Nothing there is committed; the decision log is also posted as a PR comment, so a lost clone can
+resume from the PR.

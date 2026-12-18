@@ -114,6 +114,14 @@ Three cheap searches: grep the **symbol**; grep the **shape** of the mistake (th
 shares a name — this is the one usually skipped); read the host instructions' **Topic Map** entry, if
 there is one, whose trap may be a class somebody already counted.
 
+**Leave the count as evidence**, for every fix of a defect, review findings fixed here included: the
+mistake named as a property ("a manager built without the bypass on a path with no user", not the
+file it was found in); the searches run, by symbol and by shape, over the other implementations of
+the same thing, the other callers of the call fixed, copies of the same list or constant, and the
+parallel paths (`call` and its streaming twin, the webhook and the inline path); and each site
+found with its verdict. A count with no searches named is a count nobody can check, and the site
+skipped is how a fix in one vendor interface leaves three others with the defect.
+
 Three signals a proposed one-liner is a class: the same value is derived independently elsewhere;
 two sites already disagree today (then picking an answer is a *decision*); the reviewer's suggestion
 is correct at their site and silent about the others.

@@ -134,7 +134,7 @@ cleanup ends with it. `state.sh prune --legacy` also removes the flat files olde
 | File | Holds |
 |---|---|
 | `decisions.md` | the decision log; also posted as a PR comment |
-| `branch` | the branch's name, which the folder name (slashes as dashes) loses |
+| `branch` | the branch's name, which `prune` checks against the branches that exist |
 | `triage-<pr or local>-<sha>.md` | one round's triage record |
 | `review-<pr or none>-<mode>-<time>.json` | the reviewer session's raw output, with its cost; a `local` round also keeps its findings beside it |
 | `findings-…`, `local-reviewed-…`, `last-round`, `last-reviewed-…`, `churn` | what the script needs to tell rounds apart and detect churn |

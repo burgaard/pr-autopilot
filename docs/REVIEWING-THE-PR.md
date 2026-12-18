@@ -60,6 +60,11 @@ Every other decision a reviewer could otherwise mistake for a defect, grouped by
 each, yours included. These are lower stakes, but skim them: one may contradict something you know
 that the autopilot didn't.
 
+When the change fixes a defect, *Same defect elsewhere* says where else the same mistake was
+searched for and what happened to each site found: fixed here, filed, or left with a reason. A fix
+that reaches one of several parallel sites is the most common way a defect survives its own fix.
+**Ask: is there a place with this property the searches wouldn't find?** You often know one.
+
 ### 5. *Proof*
 
 For each thing the body says the change does: the test that fails without it, and the mutants it

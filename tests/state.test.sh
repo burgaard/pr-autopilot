@@ -19,7 +19,9 @@ cd "$repo" || exit 1
 root=$(git rev-parse --path-format=absolute --git-common-dir)/pr-autopilot
 
 a=$(bash "$script" dir feature/a)
-check "a branch's folder maps slashes to dashes" "$root/branches/feature-a" "$a"
+check "a branch's folder name percent-encodes its slashes" "$root/branches/feature%2Fa" "$a"
+check "so a dashed name gets a folder of its own" "$root/branches/feature-a" "$(bash "$script" dir feature-a)"
+rm -rf "$root/branches/feature-a"
 check "and records the real branch name" "feature/a" "$(cat "$a/branch")"
 check "the current branch is the default" "$root/branches/main" "$(bash "$script" dir)"
 d=$(bash "$script" dir dry-run-7)
@@ -34,6 +36,25 @@ bash "$script" prune >"$scratch/out"
 check "prune removes a deleted branch's folder" "no" "$([ -d "$d" ] && echo yes || echo no)"
 check "and keeps the others" "yes" "$([ -f "$a/decisions.md" ] && echo yes || echo no)"
 check "and says what it removed" "1" "$(grep -c 'dry-run-7 is gone' "$scratch/out" | tr -d ' ')"
+
+git switch -q -c 42/new
+echo log >"$(bash "$script" dir)/decisions.md"
+git branch -q -m 42-new
+moved=$(bash "$script" move 42/new)
+check "move gives the renamed branch the old folder" "$root/branches/42-new log" "$moved $(cat "$moved/decisions.md")"
+check "and records the new name" "42-new" "$(cat "$moved/branch")"
+check "and leaves no folder under the old name" "no" "$([ -d "$root/branches/42%2Fnew" ] && echo yes || echo no)"
+bash "$script" prune >/dev/null
+check "a prune after the move keeps the renamed branch's log" "log" "$(cat "$moved/decisions.md" 2>/dev/null)"
+git switch -q -c other
+echo x >"$(bash "$script" dir)/decisions.md"
+bash "$script" dir 42-new >/dev/null
+git switch -q 42-new
+git branch -q -D other
+git branch -q -m other
+bash "$script" move 42-new >/dev/null 2>&1
+check "move refuses to overwrite a folder that holds state" "2 x" "$? $(cat "$root/branches/other/decisions.md")"
+git switch -q main
 
 mkdir -p "$root/branches/foreign" "$root/onboard"
 bash "$script" prune >/dev/null

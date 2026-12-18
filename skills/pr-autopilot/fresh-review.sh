@@ -245,6 +245,7 @@ if [ "$mode" = local ] && [ -f "$decision_log" ]; then
   cp "$decision_log" "$round_dir/decisions.md"
   context="$context decisions.md holds the change's decision log, each decision with its reasons."
 fi
+context="$context Where the change fixes a defect, its description's Same defect elsewhere section, or its decision log, names the mistake as a property and the searches run: a site with that property the searches missed is a finding."
 payload="$round_dir/out/review.json"
 out="$state_dir/review-${pr:-none}-$mode-$(date +%Y%m%d-%H%M%S).json"
 if [ "$mode" = local ]; then

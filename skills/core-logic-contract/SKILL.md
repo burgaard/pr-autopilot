@@ -27,7 +27,7 @@ run `issue-scoping` §7's trace. **The map stays out of the document**, which go
 edit it describes: name a site there only where a principle or open question turns on it, by its
 symbol, never a line number, and rarely. Then draft a
 handful of **principles** — rules everything else follows from (*a retry runs as if it were the first attempt*) — each with what it
-implies. A principle stands on its own and carries no examples; requirements clarify how it is read. Where today's code contradicts one goes in the document's gap section (§2), not in the
+implies. A principle is a sentence or two that stands on its own, with no examples, no bound and no list of cases; those belong to a requirement. Where today's code contradicts one goes in the document's gap section (§2), not in the
 principle. Work them with the user until they are agreed. **Write no requirements, decisions or
 design yet**: built on principles that later change, they are rework,
 and decisions taken before the principles exist are taken without the reasons that settle them.
@@ -44,8 +44,11 @@ why. Requirements say what must be observably true. Design says how. Keep them a
 - **A requirement is testable from outside the code.** It names no symbol, table, internal status or
   code path. "Every job waiting on the batch starts after the batch's last item settles" is a
   requirement; "these six dispatchers check X" is design.
-- **A requirement never cites another document.** Documents change independently, so restate what
-  is needed.
+- **A requirement answers one question completely and cites nothing.** Its cases sit inside it in
+  order of precedence. It cites no other requirement or document, and restates any bound it needs.
+  Two requirements that answer one question are merged.
+- **A term defines a word, never a condition.** A term that decides an outcome is a requirement
+  that nothing tests.
 - **A requirement another construct owns is a note here.** Example: where a job type may be
   scheduled belongs to that job type's own rules.
 - **Each requirement follows from a named principle.** One that follows from none sends you back to
