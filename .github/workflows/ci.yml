@@ -18,6 +18,8 @@ jobs:
         run: bash tests/config.test.sh
       - name: Topic docs check fixtures
         run: bash tests/check-topic-docs.test.sh
+      - name: Per-branch state folders
+        run: bash tests/state.test.sh
       - name: Shell syntax
         run: for f in skills/*/*.sh scripts/*.sh tests/*.sh; do bash -n "$f"; done
       - name: Example config parses

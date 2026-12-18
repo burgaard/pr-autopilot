@@ -6,8 +6,8 @@ request and its response to be logged without message content or personal data. 
 the repo's *Critical areas* (the Slack token and message content must never be logged), so the run
 took the core-logic path: principles approved first, requirements derived and attacked, then code.
 
-It is reproduced as written. Only the session link at the end was removed. Slack ids are the
-placeholders the tests use. [REVIEWING-THE-PR](REVIEWING-THE-PR.md) says how to read one; this is what
+It is reproduced as written, except that the session link at the end was removed and one header's
+name was shortened to `X-Slack-User`. Slack ids are the placeholders the tests use. [REVIEWING-THE-PR](REVIEWING-THE-PR.md) says how to read one; this is what
 one looks like when the change was hard.
 
 What to notice:
@@ -30,11 +30,11 @@ What to notice:
 Each HTTP request is now logged at INFO when it arrives, and again when it ends with its status and duration. The response line is INFO below 400, WARNING for 4xx and ERROR for 5xx. Neither line carries message content or response content, and no argument value except a channel id Slack returned. Goal and Done when: #21.
 
 - `access_log.AccessLog` wraps the whole app, outside the shared-secret gate, and writes to `slack-bot-mcp.access`. Sentry ignores that logger, so its lines are neither events nor breadcrumbs.
-- Arrival: `request method=POST path=/mcp rpc=tools/call tool=post_message user=U0123ABCD`. The JSON-RPC method and tool are recorded only on `/mcp` exactly (`/mcp/` is redirected), and only when `_SharedSecretGate.admits` holds: the secret matched, or the gate is off. Other routes log the same pair of lines without them. The `X-Seclai-Slack-User` id is recorded only when `verified` holds: a configured secret matched. Neither is ever recorded on `/health`.
+- Arrival: `request method=POST path=/mcp rpc=tools/call tool=post_message user=U0123ABCD`. The JSON-RPC method and tool are recorded only on `/mcp` exactly (`/mcp/` is redirected), and only when `_SharedSecretGate.admits` holds: the secret matched, or the gate is off. Other routes log the same pair of lines without them. The `X-Slack-User` id is recorded only when `verified` holds: a configured secret matched. Neither is ever recorded on `/health`.
 - Response: `response method=POST path=/mcp rpc=tools/call tool=post_message status=200 duration_ms=41 channel=C0123ABCD outcome=tool_error`.
   - `channel` is logged only as a value Slack returned for it: the conversation id from the lookup (written before any refusal), or a user id `users.info` confirmed. A DM-shaped value Slack never saw gets no `channel`. The value goes to the request scope's `state`, which also feeds Sentry's `slack.channel` tag in place of the `resolved_channel` ContextVar.
   - `outcome` is set for a failed tool call, which is an HTTP 200: `unknown_tool`, `invalid_arguments`, `error` for a bug, and `tool_error` otherwise.
-  - A repeated `X-Seclai-Slack-User` is logged by its last value, the one `tools._connected_user` checks membership for.
+  - A repeated `X-Slack-User` is logged by its last value, the one `tools._connected_user` checks membership for.
 - Every value goes through `access_log.value`, which drops non-printable characters, percent-encodes outside `A-Za-z0-9._~/:@-`, and keeps at most 128 characters as rendered. The gate's refusal WARNING uses it too.
 - Every `logger.debug` call in `tools.py` is deleted.
 - `access_log.quiet_content_loggers` stops library lines that carry content:
@@ -53,7 +53,7 @@ Fixes #21
 
 ### Unexpected or controversial
 
-- (autopilot) The Slack user id is logged only when a configured shared secret matched; with the gate off no line names a user. The plan you approved also logged it when no `HEADER_SECRET` is configured, and #21's Done when names the user id on every `/mcp` arrival. Narrowed because with the gate off nothing vouches for `X-Seclai-Slack-User`, so the line would name whatever id a caller sent. Log entry 8.
+- (autopilot) The Slack user id is logged only when a configured shared secret matched; with the gate off no line names a user. The plan you approved also logged it when no `HEADER_SECRET` is configured, and #21's Done when names the user id on every `/mcp` arrival. Narrowed because with the gate off nothing vouches for `X-Slack-User`, so the line would name whatever id a caller sent. Log entry 8.
 - (you) The connected Slack user id is logged, on verified requests only. This reverses an earlier answer in the request-logging dry run, which recorded it as present or absent only. `.claude/review-angles.md` is narrowed to match. Log entry 3.
 - (autopilot) On `main`, message text reaches the logs through library loggers. The MCP SDK's `Failed to validate request` and `Failed to validate notification` WARNINGs (Sentry breadcrumbs), its `Received exception from stream` ERROR for a response with an unknown id (a Sentry event), and FastMCP's `Invalid arguments` WARNING all carry what the caller sent. Fixed here, because #21's Done when says no line carries message text. What is already in CloudWatch and Sentry stays there. Log entries 5 and 18.
 - (autopilot) The response line names neither the Slack methods a call made (count and time) nor identifiers such as `ts`, `limit` or an emoji `name`, and an unresolved channel gets no `unresolved` marker. The dry run's Q2(a) and Q4 answers called for these. #21 asks for the command, channel and user id. Log entry 18.
@@ -115,7 +115,7 @@ The full log has 23 entries, posted as a PR comment. Six are below, each after a
 
 *A user decision that reverses an earlier one.* The task said "user ID"; an earlier answer said "present or absent only". The log records the reversal and narrows it (verified requests only), and the body lists it under *Unexpected or controversial*.
 
-#### 3. user: log the connected Slack user ID (`X-Seclai-Slack-User`) on verified requests
+#### 3. user: log the connected Slack user ID (`X-Slack-User`) on verified requests
 
 - Body section: Unexpected or controversial (departs from the dry run's Q3 answer, "present or absent only").
 - Settles it: the user's task today, "command, channel and user ID". Read as the user reversing that earlier answer. The value is logged only when the shared secret was verified (entry 4), and kept out of Sentry by `ignore_logger` (entry 4).

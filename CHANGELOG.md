@@ -11,6 +11,7 @@ First release as `pr-autopilot`.
 - `HOST-CONTRACT.md`: the instruction-file sections the skills cite.
 - `topic-backfill`: audits past fixes for unfixed sibling sites, and drafts a repo's first topic files from its history.
 - `topic-file-editing`, ported as a generic skill, with `check-topic-docs.sh` (`TRIGGER_MAX_LINES` flags a Topic Map trigger naming a whole directory or long file).
+- State is kept per branch, in `pr-autopilot/branches/<branch>/`: a run reads only its own, so a dry run's decisions never reach a later real run. `state.sh prune` removes the state of deleted branches; each run does it when it starts.
 - A `notify` object in your own `~/.claude/pr-autopilot.json` replaces the repo's.
 - `docs/EXAMPLE-PR.md`: a real PR description and decision log, annotated.
 - Docs: onboarding, the three walkthroughs, customizing, how it works, troubleshooting, security.

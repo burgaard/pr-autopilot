@@ -41,7 +41,10 @@ does not stop it: the work starts from `origin/<default>` in its own worktree. S
 - Instead of step 5, report what it would do: the commit message, the PR title and body, the
   decision log, and the branch name it would use. For core logic, include the requirements in full. End with the worktree's path and how to remove
   it when done: `git worktree remove --force <path>` (the work is uncommitted, so without
-  `--force` it refuses), then `git branch -D dry-run-<N>`. Those are the user's to run.
+  `--force` it refuses), then `git branch -D dry-run-<N>`, then `.claude/skills/pr-autopilot/state.sh
+  prune`, which removes the dry run's state folder once its branch is gone. Those are the user's to
+  run. Until then the dry run's decision log stays in its own folder, where a later real run on the
+  same work does not read it unasked (*Deciding* step 5).
 
 ## Deciding
 
@@ -97,10 +100,12 @@ Before acting on one:
    starting `Attack:` with what the attack found and on which model; the entries it rests on; what
    it changed outside the branch (an issue filed or edited, a thread reply); what it spent on vendor
    calls, if anything. An entry a later one replaces stays, marked `superseded by <m>`. A round's
-   triage is one entry naming its record, not one entry per finding. The log is
-   `pr-autopilot/decisions-<branch>.md` (slashes as dashes) under the directory
-   `git rev-parse --path-format=absolute --git-common-dir` prints (shared by every worktree, so it
-   outlives one), its first line `<!-- pr-autopilot decision log -->`;
+   triage is one entry naming its record, not one entry per finding. The log is `decisions.md` in
+   the branch's state folder, which `.claude/skills/pr-autopilot/state.sh dir` prints (under the
+   common git dir, so it outlives a worktree), its first line `<!-- pr-autopilot decision log -->`.
+   **A run reads and writes only its own branch's folder.** Another folder is another run's, a dry
+   run's included: never resume from it or reuse its decisions. When one looks related, ask the user
+   before reading it, and treat what it says as evidence, never as an answer the user gave this run;
    `fresh-review.sh` gives it to `local` reviewers. Once the PR exists, the log is also its decision-log comment (*5. Commit,
    push, open the PR*), updated after each entry, and the body is rewritten to match.
 
@@ -195,6 +200,9 @@ Then, before continuing from that stage:
    their numbering.
 
 ## 1. Plan
+
+First run `.claude/skills/pr-autopilot/state.sh prune`: it removes the state folders of branches
+that no longer exist, never this one's.
 
 **Every PR is for an open issue, its intent.** Settle it before planning:
 
@@ -335,7 +343,7 @@ answered by replies alone, so there is nothing new to review: the loop ends.
 
 Read the round's result, its review body and its new inline threads (`pr-review-triage`'s first
 query). Triage every round that posted anything, re-raises included, and write its record (§13) to
-`pr-autopilot/triage-<pr>-<sha>.md` under the directory *Deciding* step 5 names,
+`triage-<pr>-<sha>.md` in the branch's state folder (*Deciding* step 5),
 `<sha>` being the reviewed head `fresh-review.sh status` prints, before editing for any finding.
 **A round with no new finding, inline or in the body, ends the loop**: go to step 7. A finding that
 re-raises an answered thread without new evidence is not new; reply with a link to the earlier

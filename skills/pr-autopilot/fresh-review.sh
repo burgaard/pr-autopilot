@@ -20,19 +20,19 @@ cd "$(git rev-parse --show-toplevel)"
 . "$script_dir/records.sh"
 base_branch=$(default_branch)
 repo_slug=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
-# The repository's common git dir, so a worktree's state outlives the worktree; keys carry the branch.
-state_dir="$(git rev-parse --path-format=absolute --git-common-dir)/pr-autopilot"
-mkdir -p "$state_dir"
+# shellcheck source=state.sh
+. "$script_dir/state.sh"
 branch=$(git branch --show-current)
 [ -n "$branch" ] || { echo "detached HEAD: check out the PR's branch" >&2; exit 2; }
+# This branch's own folder: a run reads and writes no other branch's state.
+state_dir=$(state_dir_for "$branch")
 # gh pr list exits 0 with no output when the branch has no open PR, and non-zero when gh fails.
 pr=$(gh pr list --head "$branch" --json number --jq '.[0].number // empty')
 last=$(cat "$state_dir/last-reviewed-${pr:-none}" 2>/dev/null || true)
-branch_key=${branch//\//-}
 # The latest round of any mode on this branch: "<id> <local, or the PR number>".
-round_file="$state_dir/last-round-$branch_key"
-churn_log="$state_dir/churn-$branch_key"
-decision_log="$state_dir/decisions-$branch_key.md"
+round_file="$state_dir/last-round"
+churn_log="$state_dir/churn"
+decision_log="$state_dir/decisions.md"
 
 if [ "$mode" = status ]; then echo "${last:-none}"; exit 0; fi
 

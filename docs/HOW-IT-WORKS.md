@@ -123,16 +123,21 @@ with a `pr-autopilot-stop:` line ([TROUBLESHOOTING](TROUBLESHOOTING.md)).
 
 ## State
 
-Under `pr-autopilot/` in the repo's main git folder (`git rev-parse --git-common-dir`), shared by
-every worktree. Files are keyed by branch, PR or commit, so several branches can share the folder.
-Nothing there is committed.
+Under `pr-autopilot/branches/<branch>/` in the repo's main git folder (`git rev-parse
+--git-common-dir`), shared by every worktree, one folder per branch (`state.sh dir` prints it). A
+run reads and writes only its own branch's folder, so a dry run's decisions never leak into a later
+real run, and a second session on another branch never sees the first's. `state.sh prune` removes
+the folder of every branch that no longer exists; each run does that when it starts, and a dry run's
+cleanup ends with it. `state.sh prune --legacy` also removes the flat files older versions left in
+`pr-autopilot/`. Nothing there is committed.
 
 | File | Holds |
 |---|---|
-| `decisions-<branch>.md` | the decision log; also posted as a PR comment |
+| `decisions.md` | the decision log; also posted as a PR comment |
+| `branch` | the branch's name, which the folder name (slashes as dashes) loses |
 | `triage-<pr or local>-<sha>.md` | one round's triage record |
 | `review-<pr or none>-<mode>-<time>.json` | the reviewer session's raw output, with its cost; a `local` round also keeps its findings beside it |
-| `findings-…`, `local-reviewed-…`, `last-round-…`, `last-reviewed-…`, `churn-…` | what the script needs to tell rounds apart and detect churn |
+| `findings-…`, `local-reviewed-…`, `last-round`, `last-reviewed-…`, `churn` | what the script needs to tell rounds apart and detect churn |
 
 The decision log on the PR is the durable copy: a resumed session restores the file from it.
 
