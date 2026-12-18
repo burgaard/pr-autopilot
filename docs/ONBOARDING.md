@@ -69,7 +69,9 @@ Each section in `HOST-CONTRACT.md` has a starter. Paste them in, then make these
    autopilot stops to agree principles with you before any code. Name the outcome, not the files.
    [CUSTOMIZING](CUSTOMIZING.md#critical-areas) has examples.
 4. **Topic Map**: leave it out if you have no architecture notes. Once the setup is merged,
-   `/topic-backfill` writes the first ones from the repo's history.
+   `/topic-backfill` drafts the first ones from the repo's history, and audits past fixes for live
+   bugs. The drafts are a starting point: the rules that matter come from your answers to its
+   questions about how each area should work.
 
 The rest of the starters work as written. [`RULES-FOR-RULES.md`](../RULES-FOR-RULES.md) explains
 why the file is shaped this way.

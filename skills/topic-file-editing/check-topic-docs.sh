@@ -12,6 +12,8 @@
 #   PATH_ROOTS        extra directories a backticked path may be relative to, space-separated
 #   PATH_IGNORE       an extended regex of backticked paths that name files outside the repo
 #   SIZE_BUDGET       the instruction file's budget in bytes; past it, the check fails
+#   TRIGGER_MAX_LINES when set, a Topic Map trigger naming a directory or a file longer than this
+#                     fails unless scoped: "`file.go` (what part)" or "`sym` in `file.go`"
 set -uo pipefail
 export LC_ALL=C
 root=$(git rev-parse --show-toplevel) || exit 2
@@ -36,7 +38,7 @@ if [ -d "$topic_dir" ]; then
   topic_files=$(files "$topic_dir/*.md")
   mapped_files=$(printf '%s\n' "$topic_files" | grep -v "^$topic_dir/.*/" || true)
 fi
-rule_files="$instructions $topic_files ${CHECK_FILES:-}"
+rule_files=$(printf '%s ' "$instructions" $topic_files ${CHECK_FILES:-})
 
 unfenced() { # a markdown file without its fenced code blocks, which quote rather than state
   awk '/^[ \t]*(```|~~~)/ { fence = !fence; next } !fence' "$1"
@@ -46,13 +48,20 @@ slug() { # a heading as GitHub anchors it, well enough for ordinary headings
 }
 
 echo "1. relative markdown links and their anchors resolve"
+# Every link in the rule files; elsewhere only links to a topic file or the instruction file, so a
+# rename still fails on a README that points at it while an old changelog's links are not this check's.
 links() {
-  local f dir target path anchor h found
+  local f dir target path anchor h found own
   for f in $(files '*.md'); do
+    [ -f "$f" ] || continue # deleted in the working tree
     dir=$(dirname "$f")
+    case " $rule_files " in *" $f "*) own=1 ;; *) own=0 ;; esac
     unfenced "$f" | grep -o '](\([^)]*\))' | sed -e 's/^](//' -e 's/)$//' -e 's/ ".*"$//' |
       while IFS= read -r target; do
         case $target in http* | mailto:* | '') continue ;; esac
+        if [ "$own" = 0 ]; then
+          case $target in *"$(basename "$topic_dir")/"* | *"$(basename "$instructions")"*) ;; *) continue ;; esac
+        fi
         path=${target%%#*}
         anchor=
         [ "$path" = "$target" ] || anchor=${target#*#}
@@ -160,6 +169,33 @@ echo "6. the instruction file is within its budget"
 size=$(wc -c <"$instructions" | tr -d ' ')
 if [ -n "${SIZE_BUDGET:-}" ] && [ "$size" -gt "$SIZE_BUDGET" ]; then
   report "  OVER BUDGET    $instructions is $size bytes; its budget is $SIZE_BUDGET"
+fi
+
+if [ -n "${TRIGGER_MAX_LINES:-}" ]; then
+  echo "7. Topic Map triggers are scoped"
+  # A trigger naming a whole directory or a large file routes every change there to the topic, so
+  # readers learn to skip it. Scoped means followed by "(…)" or preceded by "in"/"of" after symbols.
+  triggers() {
+    local p kind
+    unfenced "$instructions" |
+      awk '/^## Topic Map/ { on = 1; next } on && /^## / { on = 0 } on' |
+      awk '/^- \*\*`/ { if (e != "") print e; e = $0; next } /^[ \t]/ && e != "" { e = e " " $0; next } { if (e != "") print e; e = "" } END { if (e != "") print e }' |
+      while IFS= read -r entry; do
+        rest=${entry#*\`\*\*}
+        while [[ $rest =~ (^|[^\`]*)\`([^\`]+)\`(.*) ]]; do
+          before=${BASH_REMATCH[1]} p=${BASH_REMATCH[2]} rest=${BASH_REMATCH[3]}
+          kind=
+          if [ -d "$p" ]; then kind=directory
+          elif [ -f "$p" ] && [ "$(wc -l <"$p")" -gt "$TRIGGER_MAX_LINES" ]; then kind="file over $TRIGGER_MAX_LINES lines"
+          fi
+          [ -n "$kind" ] || continue
+          [[ $rest =~ ^[[:space:]]*\( ]] && continue
+          [[ $before =~ [[:space:]](in|of)[[:space:]]*$ ]] && continue
+          printf '  BROAD TRIGGER  %s names %s (%s) without a scope\n' "$instructions" "$p" "$kind"
+        done
+      done
+  }
+  report "$(triggers)"
 fi
 
 if [ "$fail" -ne 0 ]; then

@@ -56,6 +56,13 @@ check "a link to a missing file fails" 1 "$(run)"
 check "and is reported as a broken link" 1 "$(reported 'BROKEN LINK')"
 restore docs/architecture/billing.md
 
+printf '# Old\n\n[gone](nowhere.md) and [billing](docs/architecture/billing.md)\n' >"$repo/CHANGELOG.md"
+check "another file's link to a non-topic file is not checked" 0 "$(run)"
+perl -pi -e 's/billing\.md\)/renamed.md)/' "$repo/CHANGELOG.md"
+check "another file's link to a missing topic file fails" 1 "$(run)"
+check "and names that file" 1 "$(reported 'BROKEN LINK    CHANGELOG.md')"
+rm "$repo/CHANGELOG.md"
+
 edit CLAUDE.md 's/- \*\*`docs\/architecture\/billing\.md`\*\*[^\n]*\n//'
 check "a topic file with no Topic Map entry fails" 1 "$(run)"
 check "and is reported as having no entry" 1 "$(reported 'NO ENTRY')"
@@ -141,5 +148,19 @@ rm -r "$repo/.claude"
 
 check "an instruction file over SIZE_BUDGET fails" 1 "$(run SIZE_BUDGET=10)"
 check "one within it passes" 0 "$(run SIZE_BUDGET=100000)"
+
+check "a directory trigger passes when TRIGGER_MAX_LINES is unset" 0 "$(run)"
+check "a directory trigger fails when it is set" 1 "$(run TRIGGER_MAX_LINES=100)"
+check "and is reported as broad" 1 "$(reported 'BROAD TRIGGER')"
+edit CLAUDE.md 's/`src\/billing\/`\./`src\/billing\/` (the charge writer)./'
+check "a directory trigger scoped by a parenthesis passes" 0 "$(run TRIGGER_MAX_LINES=100)"
+restore CLAUDE.md
+edit CLAUDE.md 's/`src\/billing\/`\./`src\/billing\/charge.py`./'
+check "a file trigger under the limit passes" 0 "$(run TRIGGER_MAX_LINES=100)"
+check "a file trigger over the limit fails" 1 "$(run TRIGGER_MAX_LINES=0)"
+restore CLAUDE.md
+edit CLAUDE.md 's/`src\/billing\/`\./`charge` in `src\/billing\/charge.py`./'
+check "a file trigger scoped by a symbol in it passes" 0 "$(run TRIGGER_MAX_LINES=0)"
+restore CLAUDE.md
 
 [ "$failures" -eq 0 ] && echo "all passed" || { echo "$failures failed"; exit 1; }

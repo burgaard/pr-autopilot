@@ -210,7 +210,15 @@ its principles and requirements into one; [WRITING-PRINCIPLES](WRITING-PRINCIPLE
 **Starting from none.** `/topic-backfill` reads the repo's history for where changes went wrong
 (fixes, reverts, long review threads, bug issues), proposes topics ranked by that evidence, and
 drafts the ones you pick with only what the evidence shows. Expect short first files: a sentence with
-no evidence behind it is left out. `topic-file-editing` keeps them that way as they grow. Its `check-topic-docs.sh` checks the
+no evidence behind it is left out. Treat them as a starting point that needs your opinions. In blind
+runs on two repos, cut at a past date and scored against what came after, the files were accurate
+but captured few of the rules their maintainers later wrote down, and almost none of the traps:
+history shows where a fix landed, rarely the mistake the next person is about to make. The sentences
+that did warn were sibling sets ("these sites each do X; a change to one must reach all"), which the
+skill now leads with. The rest comes from you: when it asks how you want each area to work and why,
+answer at length, and add to the files as decisions are made. Its report is worth reading on its
+own: it checks each past fix against the other places with the same pattern, and those runs found
+real, unfixed bugs that way. `topic-file-editing` keeps the files true as they grow. Its `check-topic-docs.sh` checks the
 markdown links, the Topic Map's coverage, and the backticked file paths and line citations in the
 instruction file and topic files; run it in CI, with the settings at the top of the script.
 

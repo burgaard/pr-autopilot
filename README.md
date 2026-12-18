@@ -41,10 +41,11 @@ how good the result is. Each has its own walkthrough:
 2. **[Make the principles clear and easy to read.](docs/WRITING-PRINCIPLES.md)** For a change in
    one of your critical areas (money, auth, data), you approve a handful of principles before any
    code. Everything after is derived from them and attacked against them. They are the trust
-   foundation.
+   foundation, and they work best when they're yours: state or steer them, don't just approve a
+   draft.
 3. **[Read the final report before merging.](docs/REVIEWING-THE-PR.md)** The label means the
    autopilot is done, not that you are. The PR body puts the decisions most likely to need you
-   first.
+   first. [EXAMPLE-PR](docs/EXAMPLE-PR.md) is a real one, with part of its decision log.
 
 ## Getting started
 
@@ -71,7 +72,7 @@ Requires Claude Code, `gh`, `git` 2.31 or later, `jq`, and a GitHub repository.
 | [`skills/issue-scoping/`](skills/issue-scoping/SKILL.md) | One change or several; one site or a class. |
 | [`skills/core-logic-contract/`](skills/core-logic-contract/SKILL.md) | Principles first, for changes where a mistake costs money, data or trust. |
 | [`skills/project-review/`](skills/project-review/SKILL.md) | A multi-angle pre-PR review with a falsification pass. |
-| [`skills/topic-backfill/`](skills/topic-backfill/SKILL.md) | Writes a repo's first topic files from its history: where changes went wrong, each sentence backed by evidence. |
+| [`skills/topic-backfill/`](skills/topic-backfill/SKILL.md) | Audits past fixes against their sibling sites for live bugs, and drafts a repo's first topic files from its history, each sentence backed by evidence. |
 | [`skills/topic-file-editing/`](skills/topic-file-editing/SKILL.md) | Cuts or rewrites a topic file without making a true sentence false, and `check-topic-docs.sh`, which checks the references between the docs. |
 | [`HOST-CONTRACT.md`](skills/autopilot-onboard/HOST-CONTRACT.md) | The instruction-file sections the skills rely on, with starters. |
 | [`RULES-FOR-RULES.md`](RULES-FOR-RULES.md) | How to maintain the instruction file these skills live beside. |

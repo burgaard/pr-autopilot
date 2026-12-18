@@ -9,7 +9,8 @@ First release as `pr-autopilot`.
 - `issue-scoping`, `core-logic-contract` and `project-review`, ported as generic skills.
 - `pr-review-triage` and `issue-filing`, updated from the versions published here before.
 - `HOST-CONTRACT.md`: the instruction-file sections the skills cite.
-- `topic-backfill`: writes a repo's first topic files from its history.
-- `topic-file-editing`, ported as a generic skill, with `check-topic-docs.sh`.
+- `topic-backfill`: audits past fixes for unfixed sibling sites, and drafts a repo's first topic files from its history.
+- `topic-file-editing`, ported as a generic skill, with `check-topic-docs.sh` (`TRIGGER_MAX_LINES` flags a Topic Map trigger naming a whole directory or long file).
 - A `notify` object in your own `~/.claude/pr-autopilot.json` replaces the repo's.
+- `docs/EXAMPLE-PR.md`: a real PR description and decision log, annotated.
 - Docs: onboarding, the three walkthroughs, customizing, how it works, troubleshooting, security.

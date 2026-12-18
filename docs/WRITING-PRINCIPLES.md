@@ -29,6 +29,15 @@ fills the gap.
 So time spent here pays back everywhere downstream. Time spent skimming here is paid for in the PR
 body, as decisions you didn't make.
 
+**The more of the principles are yours, the better the result.** The autopilot drafts principles from
+the issue and the code, but it can only infer what you want. Approving its draft is the minimum.
+Better: say what you'd hold any change in this area to before it drafts, edit its wording until it
+says what you mean, and add the rule it missed because nothing in the code shows it. A principle you
+stated is one the requirements, the design and every review round are checked against; a principle
+you only approved is the autopilot's guess with your signature. The same holds outside critical
+areas: an issue that states your preference saves a decision the autopilot would otherwise make for
+you.
+
 ## Principles outlive the PR
 
 Approved principles don't end with the change they were written for. When your instruction file has

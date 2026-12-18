@@ -106,6 +106,9 @@ The run was otherwise clean: three local review rounds (only the first found any
 review, one review round on the PR that found nothing, green CI. **A clean run still leaves you a decision to make.** The report put
 the one that mattered at the top.
 
+For a harder run (a critical area, a leak found on `main`, churn ended three times), see
+[EXAMPLE-PR](EXAMPLE-PR.md): a production PR's full description and six log entries, with notes.
+
 ## Reversing a decision
 
 Tell the session, in your own words: "reverse entry 2: don't validate the tax rate in this PR." The
