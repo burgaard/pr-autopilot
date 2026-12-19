@@ -12,6 +12,8 @@ evidence it carries before anything changes, and every decision the autopilot ta
 reviewer that never saw its reasoning. You settle the goal once, at the start, and read what was
 decided at the end.
 
+![One pr-autopilot session drives fresh review sessions with no shared memory, fresh helpers that attack every decision, review angles whose findings are fact-checked, shell scripts for state, reviews and the issue board, isolated code copies to review, and GitHub and CI. Across 52 PRs that was 40,394 tool calls, 16,882 inside subagents, and you see one PR.](images/orchestration.png)
+
 ## The skills
 
 | Skill | Role |

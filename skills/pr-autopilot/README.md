@@ -86,6 +86,8 @@ sessions in parallel, configure a board (`board.*`, and the `project` scope on `
 
 ## Slack notifications
 
+![Two Slack messages in a #pr-autopilot channel. "Needs you" names the repo and branch and asks one question, with a link to the Claude session. "Ready to merge" links the PR, lists what was decided without you with the decision-log entry for each, says which review threads were checked, and links the Claude session.](../../docs/images/slack-notifications.png)
+
 1. At <https://api.slack.com/apps>, create an app from scratch, turn on **Incoming Webhooks**, add one
    to the channel the notifications go to, and copy its URL.
 2. The URL is a secret: anyone holding it can post to the channel. Put it in each developer's

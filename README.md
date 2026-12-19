@@ -13,6 +13,8 @@ principles. Then the autopilot works unsupervised until the PR is ready, and you
 before merging. It interrupts you in between only for what it can't decide on its own, such as a
 fact only you have.
 
+![You set the principles once. The autopilot then loops through build, review and CI on its own, rarely asking you, until a fresh review finds nothing new and CI is green; every decision is logged on the PR, and the PR reaches Ready for you to read and merge.](docs/images/autopilot-loop.png)
+
 It is a set of [Claude Code skills](https://docs.claude.com/en/docs/claude-code/skills), plus a few
 shell scripts, that you copy into your repo.
 
@@ -207,8 +209,10 @@ matters is that they're numbers, not adjectives.
 ## Cost
 
 Across 77 measured review rounds, a round cost a median of $6.54 in model usage (mean $6.84). The
-local rounds before each push made up most of the total. The main session's own cost comes on top
-and isn't measured yet.
+local rounds before each push made up most of the total. Across 52 PRs, a whole PR (its main
+session, sub-agents and every review round) cost a median of about $67, with the middle half between
+$28 and $102 and the most expensive about $300. The figures are Claude Code's own cost estimate at API
+prices, read from the session transcripts.
 
 ## Provenance
 
@@ -217,6 +221,8 @@ TypeScript), where essentially all code has been machine-authored since late 202
 review from one vendor to another for billing reasons, and then spent a fortnight discovering that
 our bottleneck had moved from finding defects to surviving them. [CUSTOMIZING](docs/CUSTOMIZING.md)
 quotes its instruction file and review setup as worked examples.
+
+![Every PR made with the autopilot from Nov 30 to Dec 17, 2026: 52 PRs in 18 days; 50K lines changed across 495 files; 98% merged, all with CI green; a median of 1.8 hours from PR opened to merged; 562 decisions logged on PRs; 189 review findings sorted on GitHub.](docs/images/pr-stats.png)
 
 ## License
 

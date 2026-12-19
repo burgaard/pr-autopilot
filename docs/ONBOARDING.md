@@ -191,8 +191,8 @@ What happens:
 7. **CI**, then the ready label and a notification.
 
 Cost: across 77 measured review rounds, a round cost a median of $6.54 in model usage, and the local
-rounds before each push made up most of the total. The main session's own cost (planning,
-implementing, attacks) comes on top and is not measured.
+rounds before each push made up most of the total. A whole PR, counting planning, implementing,
+attacks and every review round, cost a median of about $67 across 52 PRs.
 
 ## 10. Stops: what they look like
 

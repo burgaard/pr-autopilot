@@ -184,6 +184,9 @@ Optional, and the most valuable section once a codebase is past a few hundred th
 **Topic files keep later work consistent with the design.** Each one holds an area's principles,
 requirements, conventions and decisions, so the next change there, made by a session that never saw
 the PRs behind them, follows the same design instead of re-deciding it. Seclai has 46.
+Claude Code has no built-in place for this: path-scoped rules in `.claude/rules/` don't load in the
+review rounds, which run with `--setting-sources local`, and auto memory stays on one machine and
+skips architecture by design.
 
 **The Topic Map is how a session finds them, by progressive discovery.** No session can load 46
 topic files, and an instruction file that tried would blow its budget. So the instruction file
