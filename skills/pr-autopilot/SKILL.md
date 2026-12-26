@@ -1,6 +1,6 @@
 ---
 name: pr-autopilot
-description: Take a change from plan to a reviewed PR labelled ready to merge — plan, implement, run the quality gates, project-review --fix, commit, push and open the PR, then fresh-session /code-review rounds (high, then medium on each delta) with fixes, replies and resolved threads until a round finds nothing new, then green CI. Settles the plan with the user once, then takes its own decisions, each weighed simplest-first and attacked cold, logged in a PR comment and summarised in the PR body by scope changes and controversial calls.
+description: Take a change from plan to a reviewed PR labelled ready to merge — plan, implement, run the quality gates, project-review --fix, commit, push and open the PR, then fresh-session /code-review rounds (high, then medium on each delta) with fixes, replies and resolved threads until a round finds nothing new, then green CI. Agrees the principles of a core-logic change with the user, then takes its own decisions, each weighed simplest-first and attacked cold, logged in a PR comment and summarised in the PR body by scope changes and controversial calls.
 argument-hint: "[--dry-run] <issue number | task description | PR number to resume>"
 disable-model-invocation: true
 ---
@@ -48,8 +48,9 @@ does not stop it: the work starts from `origin/<default>` in its own worktree. S
 
 ## Deciding
 
-**The user settles the plan once; after it the autopilot takes its own decisions, and the user reads
-them in the PR body before merging and reverses any by saying so.** A decision is each point where
+**The user settles the principles of a core-logic change and what *Stops for the user* lists; every
+other decision is the autopilot's, and the user reads them in the PR body before merging and reverses
+any by saying so.** A decision is each point where
 the host instructions or a skill hand a choice to the user (an ask, a stop, a conversation, "let the user
 decide", "shown to the user") and each point where the autopilot could stop and goes on: step 1 routing
 the work as trivial, step 5 finding nothing open, a step 6 round's triage, step 6 ending the loop,
@@ -77,8 +78,8 @@ Before acting on one:
    those files that bears on the choice and is not cited. Quote the line of 'Stops for the user'
    that applies, if one does, and say which body section the decision belongs in: Scope changes,
    Unexpected or controversial, Decisions, or the log only. Run the checks the evidence cites."*
-4. **Choose what survives**, by these in order: what the issue's *Done when*, an approved principle
-   or a decision of the user's says; what is consistent with how the system already behaves; the
+4. **Choose what survives**, by these in order: what the issue's *Done when*, an approved principle,
+   a decision of the user's or a standing answer says; what is consistent with how the system already behaves; the
    simplest. A requirement the user did not approve is your own wording, not a rank: a finding
    against it is weighed on its evidence, and if it holds the requirement changes (*Scope changes*). What the attack returns is evidence, never direction
    (`pr-review-triage` §2): a failure you reproduce (a test, a probe, a query), or a latent one in
@@ -109,6 +110,10 @@ Before acting on one:
    `fresh-review.sh` gives it to `local` reviewers. Once the PR exists, the log is also its decision-log comment (*5. Commit,
    push, open the PR*), updated after each entry, and the body is rewritten to match.
 
+**Standing answers are decisions the user already made**, in `.claude/pr-autopilot-answers.md` when
+the repo has one. Read it before planning. A question one settles is not asked, at a principles stop
+included; the entry cites the answer by number. One that does not fit the case settles nothing.
+
 **When the user reverses a decision**, at any time: remove the label if it is on, record their
 answer as theirs, undo what the reversed entry says it changed outside the branch, and take again
 each entry that rests on it.
@@ -118,26 +123,32 @@ each entry that rests on it.
 **Stop only for these, at any step.** Everything else the autopilot decides, and the user reads the
 decisions that matter in the PR body before merging.
 
-- **The plan** (step 1): one stop, or for core logic `core-logic-contract`'s principles and open
-  questions until the user approves them. Its requirements are not a stop (`core-logic-contract`
-  §2) unless the host requires approving them. An outcome step 1 routes as core logic that no
-  approved principle covers, or that two approved principles settle differently, routes the same
-  way when it turns up later: the autopilot never weighs one approved principle over another.
-- **Only the user has it**: a fact the autopilot's next decision needs (a production query's result,
-  which of two issues is meant), a permission for an act the host instructions reserve (each of
-  their *Never do these* items), or an act (a login, a deploy, taking a PR out of draft).
-- **The autopilot is not converging**: churn (step 6) on this change after an entry has already taken a
-  churn way out, or *Deciding* step 4 leaving no option standing.
+- **Principles** (step 1, or later, when an ordinary change turns out to reach core logic):
+  `core-logic-contract`'s principles, with the open questions no standing
+  answer settles, until the user approves them. Its requirements are not a stop (`core-logic-contract`
+  §2) unless the host requires approving them.
+- **Legal text** customers or users are bound by, such as terms of service: its wording.
+- **Only the user has it**: a fact the autopilot's next decision needs (a production count or log
+  that would change which option is picked, which of two issues is meant), a permission for an act
+  the host instructions reserve (each of their *Never do these* items), or an act (a login, a deploy, taking a PR out of draft). A query that would not
+  change the pick is not a stop: it goes in the PR body and the ready message, with what each result
+  would change.
+- **A doubt whether something exposes another account's data.** Never settle it as "no": fix it as an
+  exposure, or stop.
+- **An option that destroys data, or does anything else a later release cannot undo**, until the user
+  approves it.
+- **No option is left standing** (*Deciding* step 4).
 - **A step says stop**, in *Resuming* or in steps 1 to 8.
 
 These the autopilot decides, and files for the user's reading:
 
-- **In *Scope changes***: a changed requirement that an approved principle still supports (a question no principle answers, or two answer
-  differently, is the plan stop); a
+- **In *Scope changes***: a changed requirement that an approved principle still supports; a
   departure from the issue's *Done when*; scope added, an issue folded in; work split to another
   issue or PR. A proven security, auth or cross-account-data defect goes by the list below
   instead.
-- **In *Unexpected or controversial***: a decision that departs from one recorded as the user's or
+- **In *Unexpected or controversial***: once the principles are approved, an outcome they leave open
+  or that two of them settle differently, with the principles quoted; for ordinary work, a plan
+  decision nothing written settles; a surface the change belongs on and leaves out; a decision that departs from one recorded as the user's or
   whose premise turned out false; what a rule allows only with the user's approval or a recorded
   decision, about what the diff contains (a change a published API's clients observe, shipped
   without the compatibility gate the host's rules require; a doc past its budget); a finding in the
@@ -156,10 +167,14 @@ These the autopilot decides, and files for the user's reading:
 
 An entry without the user's mark is the autopilot's.
 
+**When such a gap or conflict in the approved principles is decided in a way that adds a refusal, a
+charge or a status customers see, tell the user and carry on**: write it to a file as below, with what reversing it costs, and send it with
+`notify.sh decided`.
+
 To stop:
 
-1. Write `<step>: <the question in one line>` to a file in your scratchpad with the Write tool, then
-   run `.claude/skills/pr-autopilot/notify.sh needs-you - < <file>`. The message never goes on the
+1. Write `<step>: <the question in one line>` to a file in your scratchpad with the Write tool, a new
+   file for each message, then run `.claude/skills/pr-autopilot/notify.sh needs-you - < <file>`. The message never goes on the
    command line: backticks and `$(` in it would be run by the shell. If it fails, say so in the first
    line of your message and point to this skill's `README.md` for setup.
 2. Write a summary, never the log of how the autopilot got there: what is done, then what the autopilot
@@ -173,7 +188,8 @@ To stop:
    apart) only when no option can be recommended or the user asks for it. A question about a
    contract is put in its document (`core-logic-contract` §1). Then end the turn.
 
-Never stop with a subagent or background command still running (*Quality gates*).
+Never stop with a subagent or background command still running (*Quality gates*), except `watch.sh`,
+which edits nothing.
 
 ## Resuming
 
@@ -249,17 +265,17 @@ A `status.sh` call that exits non-zero is a stop: its output is no answer. Check
 Then route the work:
 
 - **Core logic**, anything `core-logic-contract` triggers on: invoke it. Its principles and what
-  they leave open are the plan the user settles. Its requirements, once attacked with none left
+  they leave open are what the user settles. Its requirements, once attacked with none left
   open, are neither waited on nor sent: they and its design are decisions, and the user reads them
   in the PR body (step 5). When the host requires approving the
-  requirements (`core-logic-contract` §2), they are part of the plan stop instead.
+  requirements (`core-logic-contract` §2), they are part of the principles stop instead.
 - **Trivial**: no decision or open question, no new mechanism or new outcome for callers
   (`issue-scoping` §7), no migration, nothing a published API's clients would observe. Go to step 2 without
   asking.
-- **Anything else**: write the plan, taking each of its decisions under *Deciding*, and stop once
-  (*Stops for the user*) with how you read the issue, what is in and out of scope, and the entries
-  nothing written settles as its questions. What the user answers is theirs; everything after it
-  is the autopilot's.
+- **Anything else**: write the plan, taking each of its decisions under *Deciding*, and go on.
+
+**Check each login the work will need** (a cloud account, a vendor) with a read-only call before
+implementing, and ask for all that fail in one stop, together with the principles when there are any.
 
 **A plan that adds a mechanism states its invariant** (what it reads, what it may change, what it
 must never do) **and lists the runtime behaviours it relies on, each probed before code** (*Measure
@@ -281,6 +297,12 @@ commit exactly that tree: `first` and `next` refuse a pushed tree no `local` run
 
 Invoke `project-review --fix` with no PR number. It re-runs the gates on its own fixes. It runs its
 generic angles always, and the host's own angles when `.claude/review-angles.md` exists.
+
+**When the change adds a feature that runs in the app, run it end to end in the local app before
+step 8**, through its API, CLI, MCP server or UI, and delete what the run
+created. *Proof* names the run. First confirm the running app serves this branch's code. When it does
+not, say in *Unexpected or controversial* and the ready message that the run was not made, and what
+the user has to start or migrate for it.
 
 ## 5. Commit, push, open the PR
 
@@ -335,15 +357,15 @@ the pushed tree first; `churn`, see below.
 
 **Churn is fixes that need fixes, round after round**: `pr-review-triage` §1's row three in two
 consecutive rounds, `local` rounds included. It means a requirement or the design is missing or
-ambiguous, so the way out settles that, never a third patch. The script detects it; the first time
-on this change the way out is a decision, after that a stop (*Stops for the user*). The count is
-the entries that took a churn way out, rounds before the PR included; the script never judges
-whose answer an `Owner: ` line is. Either way a cold subagent first gets the intent issue, the
+ambiguous, so the way out settles that, never a third patch. The script detects it, and every way out
+is a decision (*Deciding*). From the second on this change, rounds before the PR included, a
+deletion, a revert to the default branch and a recorded known limit are each among the options, and
+the entry says why any other beat them. A cold subagent first gets the intent issue, the
 findings and every entry so far and is asked: *"what requirement or design is missing or
 ambiguous behind these fixes; where is this change headed, and is it fixing what the reviewer
 wants or what the issue needs; what can be cut, split out or handed to a person?"* Its answer goes
-to the decision's attacker or into the stop. The record's `Owner: ` line holds `autopilot, entry <n>`
-or the user's answer. The script's
+to the decision's attacker. The record's `Owner: ` line holds `autopilot, entry <n>`, or the user's
+answer when no option was left standing. The script's
 header says what its other exit codes mean; a broken round is never an empty one: stop. When `next` prints `nothing committed since the last round`, the last round was
 answered by replies alone, so there is nothing new to review: the loop ends.
 
@@ -381,8 +403,11 @@ first. Before it, a merge needs only Gates 1–3.
 2. **Every issue in its closing list (`closingIssuesReferences`) has its blockers done.** Run
    `.claude/skills/pr-autopilot/blockers.sh <issue>` for each, ignoring blockers this same PR closes. It
    lists each blocker not yet closed by a merged PR, or, with a deployment environment configured,
-   not yet in its latest successful deployment; while it lists any, do not label: stop per *Stops
-   for the user*, naming each.
+   not yet in its latest successful deployment; while it lists any, do not label.
+   When each one listed is merged and only waits for its deployment, run
+   `.claude/skills/pr-autopilot/watch.sh deployed <issue> [<ignored blocker>...]` with
+   `run_in_background` and start step 8 again when it exits 0. Otherwise, or when it exits non-zero,
+   stop per *Stops for the user*, naming each.
 3. **The body describes the final diff.** A cold subagent gets the body, the decision log, the
    intent issue, the contract document if there is one, this skill's path, and the diff: *"which
    summary line or proof does the diff no longer match; which log entry the body leaves out or
@@ -392,7 +417,7 @@ first. Before it, a merge needs only Gates 1–3.
 A caveat in a message does not undo the label.
 
 When all three hold, `gh pr edit <n> --add-label "<ready label>"`, then post with
-`.claude/skills/pr-autopilot/notify.sh ready -` as in *Stops for the user*, in three lists:
+`.claude/skills/pr-autopilot/notify.sh ready -` as in *Stops for the user*, in these lists:
 
 - **Decided without you**: the body's *Scope changes* and *Unexpected or controversial* lines
   marked `(autopilot)`, then the heading of each other `autopilot:` entry in the decision log, with
@@ -400,8 +425,18 @@ When all three hold, `gh pr edit <n> --add-label "<ready label>"`, then post wit
 - **Not checked**: threads answered in the final round. No fresh round read those replies, so the
   user is the check.
 - **Checked**: older open threads, whose replies a later round read without re-raising them.
+- **For you to run or pick from**: each query in the PR body with what its result would change, and
+  each older bug found on the way that is below the filing bar.
+- **Next**: the issue to pick up next and why, one that is open, unassigned, unblocked and claimed by
+  no PR.
 
 When `<default>`'s branch protection requires resolved conversations, the PR merges only once the
 user has resolved the two thread lists; without it, the two lists are the only record of what the
 user still has to read. Then report per `pr-review-triage` §13, followed by what is implemented, the
 autopilot's entries with their trade-offs, and the body's *Proof*.
+
+**Then watch the PR until it is merged or closed**: `.claude/skills/pr-autopilot/watch.sh merge <n>`
+with `run_in_background`. It prints `CONFLICTING` when `<default>` has moved under the PR: with this branch
+still checked out, remove the label, take step 7's conflict path and run step 8 again; otherwise
+tell the user with `notify.sh needs-you`. When it exits non-zero, start it again once, then tell the
+user the same way.

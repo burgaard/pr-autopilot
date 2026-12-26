@@ -33,7 +33,7 @@ decided at the end.
 
 1. **Plan.** Find or file the issue, scope it, run the in-flight checks, create the branch, and
    assign the issue. Then route it: trivial goes straight on; a critical area goes through
-   `core-logic-contract`; anything else gets a plan and one stop for you.
+   `core-logic-contract`, which stops for you; anything else gets a plan and goes on.
 2. **Implement.**
 3. **Gates.** Lint, tests (each new test run against its mutants), and a cold review of the diff by
    `fresh-review.sh local`: a fresh headless session that reviews the working tree as it would be
@@ -49,11 +49,14 @@ decided at the end.
    answered, and the threads resolved. The loop ends on a round with no new finding.
 7. **CI.** Watched until green; a red check is made green, then reviewed again.
 8. **Ready.** The intent checks again, the PR not a draft, blockers done, and a cold check that the
-   body matches the final diff. Then the label and a notification.
+   body matches the final diff. Then the label and a notification. A blocker that is merged and only
+   waits for its deployment is waited for, not asked about. After the label, the PR is watched until
+   it is merged or closed, and a conflict with the default branch is resolved and reviewed again.
 
 ### Deciding
 
-After the plan, every point where a rule would hand a choice to you, the autopilot decides instead:
+At every point where a rule would hand a choice to you, the autopilot decides instead, unless its
+*Stops for the user* section lists it:
 
 1. gather the evidence, each fact with the command that settles it;
 2. list the options, simplest first (nothing; a deletion; a convention written down; a flag to your
@@ -61,21 +64,27 @@ After the plan, every point where a rule would hand a choice to you, the autopil
 3. **attack them**: a cold subagent gets the options and the evidence, never the reasoning, and is
    asked for the input where each one breaks, a missing option, and the principle or decision the
    choice overlooked;
-4. choose by what your issue, principles or decisions say, then consistency with how the system
+4. choose by what your issue, principles, decisions or standing answers say, then consistency with how the system
    behaves, then simplicity;
 5. record it in the decision log, then act.
 
-Some decisions are never the autopilot's: a question no approved principle answers or that two
-answer differently, a fact only you have, a permission your *Never* list reserves, and a loop that
-isn't converging. Those stop.
+Some decisions are never the autopilot's: the principles of a change in a critical area, legal text,
+a fact only you have, a permission your *Never* list reserves, a doubt whether something exposes
+another account's data, and anything a later release can't undo. Those stop, and so does a decision
+with no option left standing. When it settles a gap or conflict in your approved principles by adding
+a refusal, a charge or a status your customers see, it notifies you and carries on.
+
+**Standing answers** (`.claude/pr-autopilot-answers.md`, optional) hold the questions you've already
+answered, so they aren't asked again ([CUSTOMIZING](CUSTOMIZING.md#standing-answers)).
 
 ### Churn
 
 A fix that needs a fix, in two consecutive rounds, is churn. It means a requirement or the design is
 unclear, so the way out settles that rather than writing a third patch. `fresh-review.sh` detects it
-from the triage records and exits with `pr-autopilot-stop: churn`. The first time on a change the
-autopilot decides the way out, after a cold subagent asks what is missing behind the fixes. The
-second time, it stops for you.
+from the triage records and exits with `pr-autopilot-stop: churn`. The
+autopilot decides the way out, after a cold subagent asks what is missing behind the fixes. From the
+second time on a change, it must also weigh deleting, reverting and recording a known limit, and say
+why anything else beat them.
 
 ### Three practices that keep rounds from compounding
 
@@ -137,6 +146,7 @@ cleanup ends with it. `state.sh prune --legacy` also removes the flat files olde
 | File | Holds |
 |---|---|
 | `decisions.md` | the decision log; also posted as a PR comment |
+| `sent` | a digest of each `needs-you` and `decided` message sent, so an old one isn't sent again by mistake |
 | `branch` | the branch's name, which `prune` checks against the branches that exist |
 | `triage-<pr or local>-<sha>.md` | one round's triage record |
 | `review-<pr or none>-<mode>-<time>.json` | the reviewer session's raw output, with its cost; a `local` round also keeps its findings beside it |

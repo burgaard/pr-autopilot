@@ -10,7 +10,7 @@ setup step fails.
 |---|---|---|
 | `pr-autopilot-stop: record` | The previous round's triage record is missing, doesn't classify every inline finding, or lacks its `Churn signals firing:` line; or a decision-log entry has no `Attack:` line. | The autopilot writes what's missing and runs the round again. If you see this repeatedly, the session may have lost track: resume it. |
 | `pr-autopilot-stop: unreviewed` | A `first` or `next` round was asked to review a pushed tree that no `local` round reviewed. | The autopilot runs `local` on that tree, triages, then runs the round. |
-| `pr-autopilot-stop: churn` | Fixes needed fixes in two consecutive rounds. | The first time, the autopilot decides the way out (settle the requirement, split the work, cut). The second time, it stops for you: read the cold subagent's analysis in the stop and decide. |
+| `pr-autopilot-stop: churn` | Fixes needed fixes in two consecutive rounds. | The autopilot decides the way out (settle the requirement, split the work, cut) and logs it. If it recurs on one PR, read those entries: the issue may be unclear. |
 
 ## `fresh-review.sh` preconditions (exit 2)
 

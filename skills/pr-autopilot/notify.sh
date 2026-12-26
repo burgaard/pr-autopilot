@@ -1,18 +1,31 @@
 #!/usr/bin/env bash
-# Usage: notify.sh needs-you|ready "<message>" (or "-" to read it from stdin). Sends the message by
-# the configured backend (.notify.backend): none (the default), slack-webhook, or command.
+# Usage: notify.sh needs-you|decided|ready "<message>" (or "-" to read it from stdin). Sends the message
+# by the configured backend (.notify.backend): none (the default), slack-webhook, or command. Exits 2
+# on a needs-you or decided message from stdin that this branch already sent: its file is a stale one.
 set -euo pipefail
 
 kind=${1:-}
 case $kind in
-  needs-you | ready) ;;
-  *) echo "first argument must be needs-you or ready" >&2; exit 2 ;;
+  needs-you | decided | ready) ;;
+  *) echo "first argument must be needs-you, decided or ready" >&2; exit 2 ;;
 esac
 message=${2:?missing message}
-[ "$message" != "-" ] || message=$(cat)
+from_stdin=
+[ "$message" != "-" ] || { from_stdin=1; message=$(cat); }
 # shellcheck source=config.sh
 . "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 root=$pr_autopilot_root
+
+sent_log=
+if [ -n "$from_stdin" ] && [ "$kind" != ready ] && [ -n "$(git branch --show-current)" ]; then
+  state_dir=$(bash "$(dirname "${BASH_SOURCE[0]}")/state.sh" dir)
+  sent_log=$state_dir/sent
+  digest=$(printf '%s' "$message" | git hash-object --stdin)
+  if [ -f "$sent_log" ] && grep -qx "$digest" "$sent_log"; then
+    echo "this message was already sent from this branch: write the new one to a new file, or say in it that it is a repeat" >&2
+    exit 2
+  fi
+fi
 
 checkout=$(basename "$root")
 branch=$(git branch --show-current)
@@ -28,6 +41,7 @@ fi
 backend=$(cfg .notify.backend none)
 case $backend in
   none)
+    sent_log=
     echo "notifications are off (.notify.backend is none): nothing sent" >&2 ;;
 
   command)
@@ -44,6 +58,7 @@ case $backend in
     [ -n "$url" ] || { echo "$env_name is not set (see the skill's README.md)" >&2; exit 1; }
     case $kind in
       needs-you) prefix=':rotating_light: *Needs you*' ;;
+      decided) prefix=':information_source: *Decided, carrying on*' ;;
       ready) prefix=':white_check_mark: *Ready to merge*' ;;
     esac
     # A webhook resolves a mention only as <@member-ID>, so map the gh login to one.
@@ -73,3 +88,4 @@ case $backend in
 
   *) echo "unknown .notify.backend: use none, slack-webhook or command" >&2; exit 2 ;;
 esac
+[ -z "$sent_log" ] || echo "$digest" >>"$sent_log"

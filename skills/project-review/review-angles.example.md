@@ -6,10 +6,10 @@ own. Each `##` heading is one angle `project-review` runs beside its four generi
 
 ## Consistency across surfaces
 
-Paths: the web UI (`web/routes/`), the public REST API (`api/routes/`), the CLI (`cli/`), and
-documentation (`docs/`).
+Paths: the web UI (`web/routes/`), the public REST API (`api/routes/`), the CLI (`cli/`), the
+AI assistants that generate or edit its objects (`assistants/`), and documentation (`docs/`).
 
-A capability exists on up to four surfaces. Is what the PR adds or changes on one surface reachable,
+A capability exists on up to five surfaces. Is what the PR adds or changes on one surface reachable,
 and does it behave the same, on the others where it belongs? Do names, validation, defaults and error
 shapes agree? If the public API is a versioned contract, a changed response, a new rejection, or a
 new meaning for a value or omitted field an existing client sends must sit behind a version gate or a

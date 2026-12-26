@@ -65,7 +65,8 @@ reviewer gets the principles, the user's answers and the requirements, never you
 *"for each requirement, write a second requirement its principle supports equally well; name a
 customer-visible value of a state these requirements leave unstated."* An empty answer is the
 evidence a requirement is its principle's. Each second requirement and each unstated value is an
-open question (§3), and goes to the user; their answers change the requirements, which are
+open question (§3), and goes to the user (under `pr-autopilot`, it is a decision once the principles
+are approved: that skill's *Stops for the user*); the answers change the requirements, which are
 attacked again. Once none is open, show the requirements themselves, not a path, to the user
 without waiting (under `pr-autopilot`, they go in the PR body instead, and nothing is sent), and go
 on to design. When the host

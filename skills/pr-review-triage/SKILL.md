@@ -238,7 +238,7 @@ design and a clear requirement — not against what a reviewer could still say a
 
 | It touches | Then |
 |---|---|
-| **Critical** — money, data destroyed or exposed, auth, a published contract, anything not repairable from inside the code | **Discuss and decide.** State the requirement and the design; a spot fix is not enough even when one is handed over (§3, §5, §7) |
+| **Critical** — money, data destroyed or exposed, auth, what a role may see or do, a published contract, anything not repairable from inside the code | **Discuss and decide.** State the requirement and the design; a spot fix is not enough even when one is handed over (§3, §5, §7) |
 | **Ordinary code** | The four conditions below |
 | **Trivial** — internal prose, a test name, log wording, an instrument, anything whose failure costs a reader a minute | **One pass**: a deletion, the smallest change that makes it true, or **nothing** — in that order of preference. No design discussion, and no second pass — a second finding on it is §1's signal |
 

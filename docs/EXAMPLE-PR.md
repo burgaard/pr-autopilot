@@ -22,6 +22,7 @@ What to notice:
 - **It took more than ten local review rounds, and churn ended three times.** Once the autopilot
   ended it itself with a new requirement (entry 10). Twice it stopped for you, because the churn came
   from a rule nobody had stated (what "channel" means; what a review question should ask), which you settled in a word.
+  A current run decides those itself and logs them.
 
 ## The PR description
 
