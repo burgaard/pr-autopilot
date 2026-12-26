@@ -54,9 +54,12 @@ Everything is optional. Put the settings you change in `.claude/pr-autopilot.jso
 | `board.number`, `board.owner`, `board.field`, `board.inProgress`, `board.inReview`, `board.backlog` | no board; owner defaults to the repo owner, field to `Status`, options to `In progress` / `In review` / `Backlog` | `status.sh` |
 | `deployment.environment` | none: a blocker counts as done once closed by a merged PR | `blockers.sh` |
 | `notify.backend` | `none` | `notify.sh`: `none`, `slack-webhook` or `command` |
-| `notify.command` | | the `command` backend: gets the message on stdin, and `PR_AUTOPILOT_KIND` (`needs-you` or `ready`), `_CHECKOUT`, `_BRANCH`, `_PR_URL`, `_SESSION` in its environment. A tested macOS one is below the table |
+| `notify.command` | | the `command` backend: gets the message on stdin, and `PR_AUTOPILOT_KIND` (`needs-you`, `decided` or `ready`), `_CHECKOUT`, `_BRANCH`, `_PR_URL`, `_SESSION` in its environment. A tested macOS one is below the table |
 | `notify.webhookEnv` | `PR_AUTOPILOT_SLACK_WEBHOOK_URL` | the `slack-webhook` backend: the env var holding the URL |
 | `notify.slackUsers` | `.claude/pr-autopilot-slack-users.json` | the `slack-webhook` backend: GitHub login → Slack member ID, for mentions |
+
+**Standing answers** go in `.claude/pr-autopilot-answers.md`: a numbered list of questions you have
+already settled, which the autopilot cites instead of asking.
 
 **A `notify` object in your own `~/.claude/pr-autopilot.json` replaces the repo's whole**: every
 `notify` key then comes from yours or its default, never from the repo's, so a backend from one file

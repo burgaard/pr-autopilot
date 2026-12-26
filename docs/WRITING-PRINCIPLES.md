@@ -190,8 +190,9 @@ autopilot took.
 
 After you approve the principles, the autopilot derives requirements and a cold reviewer attacks
 them. When the reviewer finds a second requirement the principle supports equally well, or a
-customer-visible value nobody chose, that is a new question, and you get another stop. Issue #3 had
-one after its principles were approved: Q4, whether a rate field present but `undefined` means 0%
+customer-visible value nobody chose, the autopilot decides it and lists it under *Unexpected or
+controversial*, notifying you when it adds a refusal, a charge or a status customers see. On issue #3
+the user was asked one after approving the principles: Q4, whether a rate field present but `undefined` means 0%
 or is refused.
 
 If the reviewer misses one, the autopilot's requirement stands, and it is in the PR body under

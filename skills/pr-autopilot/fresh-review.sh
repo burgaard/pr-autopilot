@@ -119,7 +119,7 @@ owner_answered() { record_has_owner "$record"; }
 churn_stop() {
   [ -f "$churn_log" ] && [ "$(tail -n 1 "$churn_log")" = "$round_id $round_of" ] || return 0
   if has_row_three "$churn_rows" && has_row_three "$previous_rows" && ! owner_answered; then
-    stop churn "a fix needed a fix in round $round_id and in the round before it. A first churn on this change is a decision, a later one a stop for the user (pr-autopilot step 6); then record the way out as an 'Owner: ' line in $record"
+    stop churn "a fix needed a fix in round $round_id and in the round before it. The way out is a decision (pr-autopilot step 6); record it as an 'Owner: ' line in $record"
   fi
 }
 

@@ -2,7 +2,8 @@
 
 **Takes an issue to a reviewed, tested PR labelled ready to merge, and never merges it.**
 
-`/pr-autopilot 42` plans the change, settles the plan with you up front, implements it, runs your lint
+`/pr-autopilot 42` plans the change, agrees the principles with you when it's a risky one, implements
+it, runs your lint
 and tests, reviews its own diff in a fresh session, opens the PR, runs review rounds until one finds
 nothing new, waits for green CI, and labels it. Every decision it takes along the way is attacked
 by a reviewer that never saw its reasoning, and written down for you to read before you merge.
@@ -32,7 +33,7 @@ pr-autopilot does more of the job:
 | | `/ship` and `/steward` | pr-autopilot |
 |---|---|---|
 | Starts from | A change you've written | An issue |
-| Plans and writes the code | No | Yes, after you settle the plan |
+| Plans and writes the code | No | Yes; for critical code, after you approve the principles |
 | Design decisions on the way | Yours in your code; Claude's in its fixes | Its own, each attacked by a fresh reviewer and logged on the PR |
 | Review findings | Works on what it judges a problem; answers comments | Classified by evidence; "nothing" is an answer; review ends on a round with nothing new |
 | When it asks you | At permission prompts and before its own commit and push; in auto mode, rarely | A short, written list of stops; critical decisions are settled with you in a contract document |

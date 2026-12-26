@@ -115,9 +115,9 @@ For contrast, here is the same request written the way issues often are:
 We did not run this one. Here is what the skill's rules do with each gap:
 
 - **No why.** Nothing says whether tax is on the discounted amount. That is a question about
-  money, so the autopilot cannot settle it alone: it becomes an open question at the plan stop.
+  money, so the autopilot cannot settle it alone: it becomes an open question at the principles stop.
 - **No *Done when*.** Is the discount reported per line? In total? Either a principle settles it,
-  or it becomes another question at the plan stop.
+  or it becomes another question at the principles stop.
 - **A design in place of a goal.** "A `discount` field" doesn't say whether it is a percentage,
   basis points or an amount. The autopilot's principles would name the unit, and you would be
   asked to approve a field name you thought you had already chosen.

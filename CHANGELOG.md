@@ -13,5 +13,9 @@ First release as `pr-autopilot`.
 - A PR that fixes a defect carries *Same defect elsewhere*: the mistake as a property, the searches run for other sites with it (`issue-scoping` §4), and each site's outcome. Review rounds check for a site the searches missed.
 - State is kept per branch, in `pr-autopilot/branches/<branch>/`: a run reads only its own, so a dry run's decisions never reach a later real run. `state.sh prune` removes the state of deleted branches; each run does it when it starts. `state.sh move <old-branch>` carries a renamed branch's state along.
 - A `notify` object in your own `~/.claude/pr-autopilot.json` replaces the repo's.
+- Stops only for the principles of a critical change, legal text, what only the user has, a possible cross-account exposure, a choice a later release can't undo, and a decision with no option left. Ordinary plans, repeated churn, and gaps or conflicts found after the principles are approved are decided and logged.
+- `.claude/pr-autopilot-answers.md`: standing answers, cited instead of asked again.
+- `notify.sh decided`: tells the user about a decision customers will notice, without stopping. `notify.sh` refuses to send a branch's earlier stop message again.
+- `watch.sh`: waits for a blocker's deployment, and watches a ready PR for conflicts until it is merged or closed.
 - `docs/EXAMPLE-PR.md`: a real PR description and decision log, annotated.
 - Docs: onboarding, the three walkthroughs, customizing, how it works, troubleshooting, security.

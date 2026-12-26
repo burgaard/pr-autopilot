@@ -20,6 +20,12 @@ jobs:
         run: bash tests/check-topic-docs.test.sh
       - name: Per-branch state folders
         run: bash tests/state.test.sh
+      - name: Blockers and failed calls
+        run: bash tests/blockers.test.sh
+      - name: Repeated notifications
+        run: bash tests/notify.test.sh
+      - name: Deploy and merge watcher
+        run: bash tests/watch.test.sh
       - name: Shell syntax
         run: for f in skills/*/*.sh scripts/*.sh tests/*.sh; do bash -n "$f"; done
       - name: Example config parses

@@ -91,7 +91,8 @@ formatter rewrite can touch files you then need to re-test.
   Under `pr-autopilot` this gate is `fresh-review.sh local` before every push, in place of the four
   prompts. Findings are triaged with `pr-review-triage`, not fixed on sight.
 
-Never report completion while a subagent or background command you started is still running.
+Never report completion while a subagent or background command you started is still running, except
+`pr-autopilot`'s `watch.sh`, which edits nothing.
 
 **A red check has exactly one acceptable response: make it green.** Do not argue that a failure is
 pre-existing, unrelated, environmental or a flake, and do not propose re-running CI. If you cannot

@@ -124,7 +124,8 @@ In GitHub's branch protection for your default branch, require:
 
 ## 7. Notifications (optional, recommended)
 
-The autopilot stops for you a few times per issue, and tells you when a PR is ready. Without
+The autopilot tells you when it needs you, when it has decided something customers will notice, and
+when a PR is ready. Without
 notifications you only find out by looking at the session. Put the `notify` object in your own
 `~/.claude/pr-autopilot.json`, where it replaces the repo's whole: the repo's file is shared, and a
 notifier set there runs for everyone. Two backends:
@@ -178,17 +179,17 @@ What happens:
    progress or in review, or your working tree has changes it didn't make. Otherwise it creates the
    branch, checks that the issue is open and that no other PR or pushed branch claims it, and
    assigns the issue to you.
-2. **The plan.** A trivial change goes straight on. Anything else stops once with how it reads the
-   issue and its open questions. A change in a critical area stops with a principles document
-   instead ([WRITING-PRINCIPLES](WRITING-PRINCIPLES.md)).
-3. **You answer.** "ok" accepts every recommendation in that stop. Otherwise answer by question
+2. **The plan.** A change in a critical area stops with a principles document
+   ([WRITING-PRINCIPLES](WRITING-PRINCIPLES.md)). Anything else goes straight on.
+3. **You answer**, when it stopped. "ok" accepts every recommendation in that stop. Otherwise answer by question
    number, in your own words.
 4. **Implementation**, the gates, a local review round before every push, and the project review.
 5. **The PR.** It pushes, opens the PR, and posts its decision log as a PR comment.
 6. **Review rounds.** Each round runs `/code-review` in a fresh headless session that knows nothing
    of this one, posts findings as PR comments, then the autopilot triages, fixes, replies, and runs
    the next. The loop ends on a round with no new finding.
-7. **CI**, then the ready label and a notification.
+7. **CI**, then the ready label and a notification. It then watches the PR until you merge or close
+   it, and resolves conflicts with the default branch.
 
 Cost: across 77 measured review rounds, a round cost a median of $6.54 in model usage, and the local
 rounds before each push made up most of the total. A whole PR, counting planning, implementing,
@@ -199,15 +200,15 @@ attacks and every review round, cost a median of about $67 across 52 PRs.
 A stop ends the turn with a numbered list of questions, a recommendation for each, and what "ok"
 picks. Examples of when it stops:
 
-- the plan, or the principles for a critical change;
-- later, a critical outcome no approved principle settles, or that two settle differently;
-- something only you can provide: a production query's result, a login, which of two issues is meant;
+- the principles for a critical change, or the wording of legal text;
+- something only you can provide: a production query's result that would change the design, a login,
+  which of two issues is meant;
 - a permission your *Never* list reserves;
-- the autopilot isn't converging: review fixes keep needing fixes round after round, or every
-  option for a decision has been knocked out.
+- a doubt whether something exposes another account's data, or a choice a later release can't undo;
+- every option for a decision has been knocked out.
 
-Otherwise it does not stop for design choices, scope calls or review triage after the plan. Those
-it decides, attacks and writes down for you to read in the PR.
+Otherwise it does not stop for plans, design choices, scope calls or review triage. Those it decides,
+attacks and writes down for you to read in the PR.
 
 ## 11. Resuming
 

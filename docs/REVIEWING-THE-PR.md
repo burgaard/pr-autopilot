@@ -4,11 +4,10 @@ The autopilot gets its quality from three places where your own effort goes in: 
 issue](WRITING-ISSUES.md), [the principles](WRITING-PRINCIPLES.md), and this one, reading the PR
 before merging.
 
-**The `Ready to Merge` label means the autopilot is done. It does not mean you are.** After the
-plan stop, the autopilot takes its own decisions, attacks each one with a cold reviewer, and writes
-it down. It asks you again only for what its *Stops for the user* section lists: a fact only you
-have, a permission your rules reserve, a question your principles don't settle, a loop that isn't
-converging. That only works because you read what it decided before the code reaches your default
+**The `Ready to Merge` label means the autopilot is done. It does not mean you are.** Apart from the
+principles of a critical change, the autopilot takes its own decisions, attacks each one with a cold
+reviewer, and writes it down. For an ordinary change, the PR is the first time you see any of them.
+It asks you only for what its *Stops for the user* section lists. That only works because you read what it decided before the code reaches your default
 branch. The PR body is built for that reading: the decisions most
 likely to need you come first.
 
@@ -17,16 +16,19 @@ The autopilot never merges. Merging is yours.
 ## What you receive
 
 When the PR is ready, you get a final report in the session, and, if you've configured
-notifications, a message with three lists:
+notifications, a message with these lists:
 
 - **Decided without you**: the body's *Scope changes* and *Unexpected or controversial* lines that
   the autopilot decided, then the heading of every other decision it took.
 - **Not checked**: review threads answered in the final round. No later review read those replies,
   so you are the check.
 - **Checked**: older open threads, whose replies a later round read without raising them again.
+- **For you to run or pick from**: queries whose result would change something, and older bugs it
+  found but didn't file.
+- **Next**: the issue it suggests picking up.
 
 With branch protection requiring resolved conversations, the PR cannot merge until you resolve the
-threads in the last two lists. That is deliberate: it makes you look at them.
+threads in *Not checked* and *Checked*. That is deliberate: it makes you look at them.
 
 ## The order to read in
 
@@ -41,7 +43,8 @@ what it leaves undone, and the decision-log entry number.
 
 ### 2. *Unexpected or controversial*
 
-Decisions a reviewer of the issue would not expect, among them: one that departs from a decision of
+Decisions a reviewer of the issue would not expect, among them: one your principles leave open or
+settle two ways, a plan decision nothing written settles, one that departs from a decision of
 yours, one whose premise turned out false, a change your rules allow only with approval, a finding
 in an irreparable category in code already merged (with the query that would measure it, unrun),
 and a proven security, auth or cross-account-data defect the PR fixed or filed. **This section exists for you to disagree with.**
@@ -100,9 +103,8 @@ Reading it the way this guide suggests:
    validated. Would you have said yes? Maybe: refusing `-825` as a tax rate is sensible. But a
    caller who passes `"825"` today gets tax computed; after this merge they get an exception.
 2. **Unexpected or controversial.** The autopilot says it weighed one approved principle over
-   another. **That should have come back to you as a question, and the skill now requires it to.**
-   It didn't here, and this section is where you find out. It also tells you exactly how to reverse
-   it: drop the tax-rate check and requirement R3.
+   another. **It may do that once you've approved the principles, and this section is where you find
+   out.** Would you have weighed them the same way? The line also tells you exactly how to reverse it: drop the tax-rate check and requirement R3.
 3. **Decisions.** A `Symbol` price is still refused with `TypeError` where a `Symbol` discount gets
    `RangeError`: harmless, the invoice is refused either way. "Presence is `key in object`, so an inherited rate (a class
    getter) applies": a choice you might care about if your callers use classes.

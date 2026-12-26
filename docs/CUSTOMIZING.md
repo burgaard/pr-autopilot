@@ -287,6 +287,20 @@ each:
 - **`deployment.environment`**: see below.
 - **`notify`**: see ONBOARDING step 7.
 
+### Standing answers
+
+`.claude/pr-autopilot-answers.md` is a numbered list of answers you've given more than once. The
+autopilot reads it before planning and cites an answer by number instead of asking. Write each as a
+rule with its limit, because it is applied without you:
+
+```markdown
+1. A refusal that closes a cross-account leak ships on every API version, ungated.
+2. The same defect at another site is fixed in the same PR when the same small fix covers it.
+```
+
+Add one when you have accepted the same recommendation three times. Correct or delete it the first
+time it settles something you would have answered differently.
+
 ### A Projects board
 
 Without a board, the in-flight check tells sessions apart by the issue's assignee. That stops a
@@ -308,7 +322,8 @@ set `board.inProgress` and the others if yours differ.
 An issue blocked by another (GitHub's blocked-by links) isn't labelled ready until its blockers are
 done. Without `deployment.environment`, done means closed by a merged PR. With it, the blocker's
 merge commit must also be in that environment's latest successful deployment. Use it when one change
-must be live before the next can safely merge.
+must be live before the next can safely merge. The autopilot waits for that deployment before it
+labels the PR, and stops for you when a day has passed without one.
 
 ## Thresholds, and the reasoning to keep if you change them
 
@@ -317,7 +332,7 @@ must be live before the next can safely merge.
 | Review level | high on round one, medium on each later round | A high-effort review keeps finding things in code it already cleared. Review high once, early, then medium on the delta. |
 | End of review | a round with no new finding | "No new finding" is a decision you can make; "no findings" isn't. |
 | Churn | a fix needing a fix in two consecutive rounds | It means a requirement or the design is unclear. The way out settles that, never a third patch. |
-| The first churn | the autopilot decides the way out | It has the context; the second time, it stops for you. |
+| Repeated churn | from the second time on a change, deleting, reverting and recording a known limit must be weighed | Each further fix is what the next round finds. |
 | Gate 3 | a local review before every push | The author never writes the prompt that reviews their own work. |
 
 These live in the skills, not the config. If you change one, change the skill text and keep the
